@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entre Cinzas">
+<meta name="theme-color" content="#0a0808">
+<meta name="format-detection" content="telephone=no">
+<title>ENTRE CINZAS — O Mundo Não Esquece</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --color-bg: #0a0a0a;
+  --color-accent: #c9a24b;
+  --color-accent-2: #7a1e1e;
+  --color-text: #e8e4dc;
+  --color-muted: #8a8377;
+  --color-panel: rgba(15, 14, 12, 0.94);
+  --color-border: rgba(201, 162, 75, 0.35);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--color-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: default;
+}
+
+#game-root { position: fixed; inset: 0; }
+#game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+#hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+#hud.hidden { display: none; }
+
+.hud-stats { position: absolute; top: 24px; left: 24px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.stat { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 1.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+.stat .label { width: 62px; color: var(--color-muted); font-weight: 600; }
+.stat .bar { width: 180px; height: 8px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
+.stat .fill { height: 100%; transition: width 0.4s ease; border-radius: 1px; }
+#bar-health { background: linear-gradient(90deg, #a02626, #d43d3d); }
+#bar-hunger { background: linear-gradient(90deg, #8a5a20, #d68f34); }
+#bar-thirst { background: linear-gradient(90deg, #1e4d7a, #3d90d4); }
+#bar-energy { background: linear-gradient(90deg, #2f7a3b, #4fc25f); }
+#bar-temp   { background: linear-gradient(90deg, #4a6fa0, #89b7e8); }
+
+#objective-box { position: absolute; top: 24px; right: 24px; background: rgba(0,0,0,0.55); border-left: 3px solid var(--color-accent); padding: 12px 18px; max-width: 340px; backdrop-filter: blur(4px); }
+#objective-title { font-size: 10px; letter-spacing: 2px; color: var(--color-accent); margin-bottom: 4px; font-weight: 700; }
+#objective-text { font-size: 14px; line-height: 1.4; }
+
+#interaction-prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); background: rgba(0,0,0,0.75); border: 1px solid var(--color-border); padding: 10px 22px; font-size: 14px; letter-spacing: 1px; border-radius: 3px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+#interaction-prompt.visible { opacity: 1; }
+#interaction-prompt .key { display: inline-block; background: var(--color-accent); color: #000; font-weight: 700; padding: 2px 8px; border-radius: 2px; margin-right: 8px; }
+
+#subtitles { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); max-width: 70%; text-align: center; font-size: 18px; line-height: 1.4; text-shadow: 0 2px 6px rgba(0,0,0,0.95); pointer-events: none; }
+
+#crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.35); transform: translate(-50%,-50%); pointer-events: none; }
+
+#main-menu, #pause-menu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100; }
+#main-menu.hidden, #pause-menu.hidden { display: none; }
+
+.menu-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, rgba(122,30,30,0.15), transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(201,162,75,0.10), transparent 55%), linear-gradient(180deg, #0a0808 0%, #151311 60%, #1a1512 100%); z-index: -1; }
+.menu-bg::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.08'/></svg>"); opacity: 0.5; animation: drift 40s linear infinite; }
+@keyframes drift { 0% { transform: translate(0,0); } 100% { transform: translate(50px, 30px); } }
+
+.menu-content { text-align: center; padding: 40px 60px; background: rgba(0,0,0,0.45); border: 1px solid var(--color-border); backdrop-filter: blur(8px); min-width: 380px; }
+.logo { font-size: 64px; font-weight: 300; letter-spacing: 12px; color: var(--color-text); text-shadow: 0 0 40px rgba(201,162,75,0.3); margin-bottom: 6px; }
+.subtitle { font-size: 14px; letter-spacing: 6px; color: var(--color-accent); text-transform: uppercase; margin-bottom: 40px; }
+
+nav { display: flex; flex-direction: column; gap: 10px; }
+nav button { background: transparent; border: 1px solid var(--color-border); color: var(--color-text); padding: 14px 24px; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; cursor: pointer; transition: all 0.25s; font-family: inherit; }
+nav button:hover { background: rgba(201,162,75,0.12); border-color: var(--color-accent); letter-spacing: 4px; }
+
+#pause-menu h2 { font-size: 32px; letter-spacing: 8px; color: var(--color-accent); margin-bottom: 30px; font-weight: 400; }
+
+#inventory-panel, #diary-panel, #map-panel, #settings-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 700px; max-width: 90vw; max-height: 80vh; background: var(--color-panel); border: 1px solid var(--color-border); box-shadow: 0 20px 60px rgba(0,0,0,0.7); z-index: 200; display: flex; flex-direction: column; backdrop-filter: blur(6px); }
+#inventory-panel.hidden, #diary-panel.hidden, #map-panel.hidden, #settings-panel.hidden { display: none; }
+
+.panel-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--color-border); }
+.panel-header h3 { font-size: 16px; letter-spacing: 4px; color: var(--color-accent); font-weight: 400; }
+.close-panel { background: transparent; border: none; color: var(--color-muted); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+.close-panel:hover { color: var(--color-text); }
+
+.inventory-tabs, .diary-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--color-border); overflow-x: auto; }
+.inventory-tabs button, .diary-tabs button { flex: 1; background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--color-muted); padding: 12px 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.inventory-tabs button.active, .diary-tabs button.active { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+
+#inventory-grid { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; overflow-y: auto; flex: 1; max-height: 50vh; }
+.inv-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+.inv-item:hover { background: rgba(201,162,75,0.15); border-color: var(--color-accent); }
+.inv-item .icon { font-size: 26px; margin-bottom: 6px; display: block; }
+.inv-item .name { font-size: 11px; color: var(--color-text); line-height: 1.2; }
+.inv-item .qty { position: absolute; top: 4px; right: 6px; font-size: 10px; color: var(--color-accent); font-weight: 700; }
+
+.inventory-footer { padding: 12px 24px; border-top: 1px solid var(--color-border); font-size: 11px; color: var(--color-muted); letter-spacing: 2px; }
+
+#diary-content { padding: 20px 26px; overflow-y: auto; max-height: 55vh; flex: 1; }
+#diary-content .entry { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+#diary-content .entry h4 { color: var(--color-accent); font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; font-weight: 400; }
+#diary-content .entry p { font-size: 13px; color: var(--color-text); line-height: 1.6; }
+#diary-content .entry.done h4::after { content: ' ✓'; color: #5fc275; }
+
+#map-canvas { display: block; margin: 20px auto; background: #0d0b09; border: 1px solid var(--color-border); max-width: 100%; height: auto; }
+
+.settings-content { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.setting { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.setting label { font-size: 12px; letter-spacing: 2px; color: var(--color-muted); text-transform: uppercase; }
+.setting select, .setting input[type=range] { width: 200px; background: rgba(0,0,0,0.5); color: var(--color-text); border: 1px solid var(--color-border); padding: 6px 10px; font-family: inherit; font-size: 12px; }
+.setting input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--color-accent); }
+
+#loading { position: absolute; inset: 0; background: #0a0808; display: flex; align-items: center; justify-content: center; z-index: 500; transition: opacity 0.6s; }
+#loading.hidden { opacity: 0; pointer-events: none; }
+.loading-content { text-align: center; }
+.loading-content h2 { font-size: 40px; letter-spacing: 10px; color: var(--color-accent); font-weight: 300; margin-bottom: 30px; }
+.loading-bar { width: 360px; height: 3px; background: rgba(255,255,255,0.1); margin: 0 auto 20px; overflow: hidden; }
+.loading-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--color-accent), #f0d085); transition: width 0.3s; }
+#loading-text { color: var(--color-muted); font-size: 12px; letter-spacing: 2px; }
+
+#death-screen { position: absolute; inset: 0; background: rgba(30, 0, 0, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 400; }
+#death-screen.hidden { display: none; }
+#death-screen h1 { font-size: 48px; letter-spacing: 12px; color: #b02828; font-weight: 300; margin-bottom: 16px; }
+#death-screen p { color: var(--color-muted); letter-spacing: 3px; font-size: 14px; margin-bottom: 40px; }
+#death-screen button { background: transparent; border: 1px solid var(--color-accent); color: var(--color-accent); padding: 14px 40px; letter-spacing: 4px; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.25s; }
+#death-screen button:hover { background: var(--color-accent); color: #000; }
+
+#cutscene-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+#cutscene-overlay.hidden { display: none; }
+#cutscene-subtitle { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); max-width: 70%; text-align: center; font-size: 20px; line-height: 1.5; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.95); background: rgba(0,0,0,0.45); padding: 10px 20px; border-radius: 3px; opacity: 0; transition: opacity 0.4s; }
+#cutscene-subtitle.visible { opacity: 1; }
+#cutscene-subtitle .speaker { color: var(--color-accent); font-size: 14px; letter-spacing: 3px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+#btn-skip-cutscene { position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-border); color: var(--color-muted); padding: 8px 14px; font-size: 10px; letter-spacing: 2px; cursor: pointer; pointer-events: auto; font-family: inherit; }
+#btn-skip-cutscene:hover { color: var(--color-text); border-color: var(--color-accent); }
+
+#toast-container { position: absolute; top: 120px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 150; pointer-events: none; }
+.toast { background: rgba(0,0,0,0.85); border-left: 3px solid var(--color-accent); padding: 10px 16px; font-size: 12px; letter-spacing: 1px; color: var(--color-text); animation: slideIn 0.3s ease-out; max-width: 300px; }
+.toast.out { animation: slideOut 0.3s ease-in forwards; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOut { to { transform: translateX(100%); opacity: 0; } }
+
+/* ============================================================
+   AVISO DE ORIENTAÇÃO
+   O controle é 100% por JS (classe .hidden). Nenhum @media
+   mexe em display do aviso — evitando conflito que travava o
+   Safari do iPhone.
+   ============================================================ */
+#orientation-warning {
+  position: absolute; inset: 0;
+  background: #0a0808;
+  z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+#orientation-warning.hidden { display: none !important; }
+#orientation-warning h2 { font-size: 24px; letter-spacing: 4px; color: var(--color-accent); margin-bottom: 10px; }
+#orientation-warning p { color: var(--color-muted); font-size: 13px; }
+#orientation-warning .rotate-icon { font-size: 48px; margin-bottom: 14px; animation: rot 2s ease-in-out infinite; }
+@keyframes rot { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media (max-width: 900px), (pointer: coarse) {
+  body { touch-action: none; }
+  .hud-top { display: flex; justify-content: space-between; padding: 12px 14px; padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .hud-stats { gap: 5px; }
+  .stat { font-size: 9px; }
+  .stat .bar { width: 90px; height: 6px; }
+  #objective-box { position: static; max-width: 180px; padding: 8px 10px; border-left-width: 2px; }
+  #objective-title { font-size: 8px; letter-spacing: 1.5px; }
+  #objective-text { font-size: 11px; line-height: 1.25; }
+  #subtitles { font-size: 14px; bottom: 22%; max-width: 85%; padding: 6px 12px; }
+  #crosshair { display: none; }
+  .menu-content { padding: 24px 30px; min-width: 260px; max-width: 90vw; }
+  .logo { font-size: 38px; letter-spacing: 6px; }
+  .subtitle { font-size: 11px; letter-spacing: 3px; margin-bottom: 22px; }
+  nav button { padding: 16px 20px; font-size: 13px; letter-spacing: 2px; min-height: 52px; }
+  #inventory-panel, #diary-panel, #map-panel, #settings-panel { width: 96vw; max-width: 96vw; max-height: 88vh; top: 50%; left: 50%; }
+  #inventory-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); padding: 12px; gap: 8px; max-height: 45vh; }
+  .inv-item { padding: 10px 4px; }
+  .inv-item .icon { font-size: 22px; }
+  .inv-item .name { font-size: 10px; }
+  .inventory-tabs button, .diary-tabs button { font-size: 10px; padding: 12px 6px; min-height: 44px; }
+  .setting { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; }
+  .setting select, .setting input[type=range] { width: 100%; min-height: 40px; }
+  .setting input[type=checkbox] { width: 24px; height: 24px; }
+  #map-canvas { width: 95%; height: auto; }
+  #death-screen h1 { font-size: 32px; letter-spacing: 6px; }
+  #death-screen button { padding: 16px 30px; min-height: 48px; }
+}
+
+#mobile-controls { position: absolute; inset: 0; pointer-events: none; z-index: 20; user-select: none; -webkit-user-select: none; }
+#mobile-controls.hidden { display: none; }
+
+#joystick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 55%; pointer-events: auto; touch-action: none; }
+#joystick-base { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom)); width: 130px; height: 130px; border-radius: 50%; background: rgba(0,0,0,0.35); border: 2px solid rgba(201,162,75,0.4); display: none; align-items: center; justify-content: center; transition: opacity 0.2s; pointer-events: none; }
+#joystick-base.active { display: flex; }
+#joystick-knob { width: 60px; height: 60px; border-radius: 50%; background: rgba(201,162,75,0.7); border: 2px solid rgba(201,162,75,0.9); box-shadow: 0 0 20px rgba(201,162,75,0.4); pointer-events: none; transition: transform 0.05s; }
+
+#camera-zone { position: absolute; right: 0; top: 0; width: 55%; height: 100%; pointer-events: auto; touch-action: none; }
+
+#action-buttons { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: 60px 60px; grid-template-rows: 60px 60px; gap: 10px; pointer-events: auto; }
+#action-buttons .mob-btn { pointer-events: auto; }
+
+.mob-btn { width: 60px; height: 60px; border-radius: 50%; background: rgba(20,20,20,0.6); border: 2px solid rgba(201,162,75,0.5); color: #e8e4dc; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 0.1s, background 0.15s; }
+.mob-btn:active, .mob-btn.pressed { transform: scale(0.92); background: rgba(201,162,75,0.35); border-color: var(--color-accent); }
+.mob-btn.sprint-on { background: rgba(201,162,75,0.25); border-color: var(--color-accent); }
+
+#btn-attack { grid-column: 2; grid-row: 1; width: 66px; height: 66px; background: rgba(150,30,30,0.55); border-color: rgba(220,80,80,0.6); }
+#btn-sprint { grid-column: 1; grid-row: 1; }
+#btn-jump   { grid-column: 2; grid-row: 2; }
+#btn-crouch { grid-column: 1; grid-row: 2; }
+
+#btn-interact { position: absolute; right: 180px; bottom: 100px; width: 70px; height: 70px; background: rgba(201,162,75,0.35); border-color: var(--color-accent); font-weight: 700; font-size: 22px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#btn-interact.visible { opacity: 1; pointer-events: auto; }
+
+#sys-buttons { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: auto; }
+.sys-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(201,162,75,0.5); color: #e8e4dc; font-size: 18px; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.sys-btn:active { background: rgba(201,162,75,0.35); }
+
+#interaction-prompt-mobile { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); background: rgba(0,0,0,0.8); border: 1px solid var(--color-border); padding: 8px 16px; font-size: 13px; letter-spacing: 1px; border-radius: 3px; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center; }
+#interaction-prompt-mobile.visible { opacity: 1; }
+
+@media (max-width: 900px) {
+  #cutscene-subtitle { font-size: 16px; bottom: 20%; }
+  #btn-skip-cutscene { padding: 12px 20px; font-size: 12px; min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud-stats { flex-direction: row; gap: 8px; flex-wrap: wrap; max-width: 200px; }
+  .stat .bar { width: 60px; }
+  #objective-box { max-width: 150px; padding: 6px 8px; }
+  #objective-text { font-size: 10px; }
+  #action-buttons { grid-template-columns: 54px 54px; grid-template-rows: 54px 54px; }
+  .mob-btn { width: 54px; height: 54px; font-size: 18px; }
+  #btn-attack { width: 60px; height: 60px; }
+  #joystick-base { width: 110px; height: 110px; }
+  #joystick-knob { width: 50px; height: 50px; }
+  #btn-interact { width: 60px; height: 60px; right: 140px; bottom: 70px; }
+}
+@media (max-width: 380px) {
+  .logo { font-size: 30px; letter-spacing: 4px; }
+  .stat .bar { width: 70px; }
+  #action-buttons { grid-template-columns: 50px 50px; grid-template-rows: 50px 50px; gap: 8px; }
+  .mob-btn { width: 50px; height: 50px; font-size: 16px; }
+  #btn-attack { width: 56px; height: 56px; }
+}
+</style>
+</head>
+<body>
+<div id="game-root">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stats">
+        <div class="stat" data-stat="health"><div class="bar"><div class="fill" id="bar-health"></div></div></div>
+        <div class="stat" data-stat="hunger"><div class="bar"><div class="fill" id="bar-hunger"></div></div></div>
+        <div class="stat" data-stat="thirst"><div class="bar"><div class="fill" id="bar-thirst"></div></div></div>
+        <div class="stat" data-stat="energy"><div class="bar"><div class="fill" id="bar-energy"></div></div></div>
+        <div class="stat" data-stat="temp"><div class="bar"><div class="fill" id="bar-temp"></div></div></div>
+      </div>
+      <div id="objective-box">
+        <div id="objective-title">OBJETIVO</div>
+        <div id="objective-text"></div>
+      </div>
+    </div>
+    <div id="subtitles"></div>
+    <div id="interaction-prompt-mobile"></div>
+    <div id="interaction-prompt"></div>
+  </div>
+
+  <div id="mobile-controls" class="hidden">
+    <div id="joystick-zone">
+      <div id="joystick-base"><div id="joystick-knob"></div></div>
+    </div>
+    <div id="camera-zone"></div>
+    <div id="action-buttons">
+      <button class="mob-btn" id="btn-attack" data-action="attack" aria-label="Atacar">⚔</button>
+      <button class="mob-btn" id="btn-sprint" data-action="sprint" aria-label="Correr">⤴</button>
+      <button class="mob-btn" id="btn-jump" data-action="jump" aria-label="Pular">▲</button>
+      <button class="mob-btn" id="btn-crouch" data-action="crouch" aria-label="Agachar">▼</button>
+    </div>
+    <div id="sys-buttons">
+      <button class="sys-btn" id="btn-pause-mob" aria-label="Pausa">⏸</button>
+      <button class="sys-btn" id="btn-inventory-mob" aria-label="Inventário">🎒</button>
+      <button class="sys-btn" id="btn-map-mob" aria-label="Mapa">🗺</button>
+    </div>
+    <button class="mob-btn" id="btn-interact" data-action="interact" aria-label="Interagir">E</button>
+  </div>
+
+  <div id="main-menu">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <h1 class="logo">ENTRE CINZAS</h1>
+      <p class="subtitle">O mundo não esquece</p>
+      <nav>
+        <button id="btn-newgame">Novo Jogo</button>
+        <button id="btn-continue">Continuar</button>
+        <button id="btn-load">Carregar</button>
+        <button id="btn-settings">Configurações</button>
+        <button id="btn-credits">Créditos</button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="pause-menu" class="hidden">
+    <div class="menu-content">
+      <h2>PAUSADO</h2>
+      <nav>
+        <button id="btn-resume">Continuar</button>
+        <button id="btn-inventory">Inventário</button>
+        <button id="btn-diary">Diário</button>
+        <button id="btn-map">Mapa</button>
+        <button id="btn-settings-pause">Configurações</button>
+        <button id="btn-save">Salvar</button>
+        <button id="btn-mainmenu">Menu Principal</button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="inventory-panel" class="hidden">
+    <div class="panel-header"><h3>INVENTÁRIO</h3><button class="close-panel" data-close="inventory-panel">✕</button></div>
+    <div class="inventory-tabs">
+      <button data-tab="all" class="active">Todos</button>
+      <button data-tab="food">Comida</button>
+      <button data-tab="drink">Bebida</button>
+      <button data-tab="material">Material</button>
+      <button data-tab="tool">Ferramenta</button>
+      <button data-tab="doc">Doc</button>
+      <button data-tab="quest">Missão</button>
+    </div>
+    <div id="inventory-grid"></div>
+    <div class="inventory-footer"><span>Capacidade: <span id="inv-capacity">0/20</span></span></div>
+  </div>
+
+  <div id="diary-panel" class="hidden">
+    <div class="panel-header"><h3>DIÁRIO</h3><button class="close-panel" data-close="diary-panel">✕</button></div>
+    <div class="diary-tabs">
+      <button data-tab="missions" class="active">Missões</button>
+      <button data-tab="notes">Notas</button>
+      <button data-tab="chars">Personagens</button>
+      <button data-tab="decisions">Decisões</button>
+    </div>
+    <div id="diary-content"></div>
+  </div>
+
+  <div id="map-panel" class="hidden">
+    <div class="panel-header"><h3>MAPA</h3><button class="close-panel" data-close="map-panel">✕</button></div>
+    <canvas id="map-canvas" width="800" height="600"></canvas>
+  </div>
+
+  <div id="settings-panel" class="hidden">
+    <div class="panel-header"><h3>CONFIGURAÇÕES</h3><button class="close-panel" data-close="settings-panel">✕</button></div>
+    <div class="settings-content">
+      <div class="setting"><label>Qualidade</label>
+        <select id="set-quality">
+          <option value="low">Baixa</option>
+          <option value="medium" selected>Média</option>
+          <option value="high">Alta</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </div>
+      <div class="setting"><label>Sensibilidade</label><input type="range" id="set-sens" min="0.1" max="3" step="0.1" value="1"></div>
+      <div class="setting"><label>Música</label><input type="range" id="set-music" min="0" max="1" step="0.05" value="0.5"></div>
+      <div class="setting"><label>Efeitos</label><input type="range" id="set-sfx" min="0" max="1" step="0.05" value="0.7"></div>
+      <div class="setting"><label>Ambiente</label><input type="range" id="set-amb" min="0" max="1" step="0.05" value="0.6"></div>
+      <div class="setting"><label>Legendas</label><input type="checkbox" id="set-subs" checked></div>
+      <div class="setting"><label>Pular Cutscenes</label><input type="checkbox" id="set-skipcs" checked></div>
+      <div class="setting"><label>Tela Cheia</label><button id="btn-fullscreen" style="background:transparent;border:1px solid #c9a24b;color:#c9a24b;padding:6px 12px;cursor:pointer;">Ativar</button></div>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="loading-content">
+      <h2>ENTRE CINZAS</h2>
+      <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+      <p id="loading-text">Carregando...</p>
+    </div>
+  </div>
+
+  <div id="death-screen" class="hidden">
+    <h1>VOCÊ CAIU</h1>
+    <p>Mas o mundo não esquece.</p>
+    <button id="btn-respawn">Renascer</button>
+  </div>
+
+  <div id="cutscene-overlay" class="hidden">
+    <div id="cutscene-subtitle"></div>
+    <button id="btn-skip-cutscene">Pular</button>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <div id="orientation-warning" class="hidden">
+    <div>
+      <div class="rotate-icon">📱</div>
+      <h2>Gire o dispositivo</h2>
+      <p>ENTRE CINZAS foi feito para ser jogado na horizontal.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+if (typeof HTMLScriptElement.supports !== 'function' || !HTMLScriptElement.supports('importmap')) {
+  document.getElementById('loading-text').textContent =
+    'Seu navegador não suporta importmap. Atualize o iOS para 16.4+ ou use Chrome/Safari moderno.';
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ============================================================
+// DETECÇÃO DE ORIENTAÇÃO ROBUSTA PARA iOS SAFARI
+// ============================================================
+// Não depende de screen.orientation.angle (que no Safari antigo
+// é instável). Usa largura x altura + matchMedia + múltiplos
+// gatilhos + polling defensivo.
+const OrientationManager = {
+  _warningEl: null,
+  _mediaQuery: null,
+  _pollId: null,
+  _isMobile: false,
+
+  init() {
+    this._warningEl = document.getElementById('orientation-warning');
+    this._isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                     (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+    if (!this._warningEl) return;
+
+    // Gatilhos múltiplos (o Safari dispara um ou outro dependendo da versão)
+    window.addEventListener('resize', () => this.check());
+    window.addEventListener('orientationchange', () => {
+      // iOS: a viewport demora um pouco para atualizar após o evento
+      this.check();
+      setTimeout(() => this.check(), 150);
+      setTimeout(() => this.check(), 350);
+      setTimeout(() => this.check(), 700);
+    });
+    // matchMedia é mais confiável que orientationchange em alguns casos
+    try {
+      this._mediaQuery = window.matchMedia('(orientation: portrait)');
+      const listener = () => this.check();
+      if (this._mediaQuery.addEventListener) {
+        this._mediaQuery.addEventListener('change', listener);
+      } else if (this._mediaQuery.addListener) {
+        this._mediaQuery.addListener(listener);
+      }
+    } catch (e) { /* fallback silencioso */ }
+
+    // Polling defensivo (barato, garante que nunca trave)
+    this._pollId = setInterval(() => this.check(), 500);
+
+    // Checagem inicial
+    this.check();
+    setTimeout(() => this.check(), 300);
+    setTimeout(() => this.check(), 1000);
+  },
+
+  check() {
+    if (!this._warningEl) return;
+
+    // Desktop nunca mostra aviso
+    if (!this._isMobile) {
+      this._warningEl.classList.add('hidden');
+      return;
+    }
+
+    // Fonte da verdade: compara dimensões atuais da viewport
+    const w = window.innerWidth || document.documentElement.clientWidth || 0;
+    const h = window.innerHeight || document.documentElement.clientHeight || 0;
+
+    // Se a altura é maior que a largura → portrait → mostra aviso
+    // Se a largura é maior ou igual → landscape → esconde aviso
+    // Pequena margem de tolerância para casos 1px de diferença
+    const isPortrait = h > w + 2;
+
+    if (isPortrait) {
+      this._warningEl.classList.remove('hidden');
+    } else {
+      this._warningEl.classList.add('hidden');
+    }
+  }
+};
+
+// ============================================================
+// RENDERER
+// ============================================================
+class Renderer {
+  constructor(canvas) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                     (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+    this.isMobile = isMobile;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas, antialias: !isMobile, powerPreference: 'high-performance',
+      stencil: false, alpha: false, depth: true
+    });
+    const maxDPR = isMobile ? 1.5 : 2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDPR));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = !isMobile;
+    this.renderer.shadowMap.type = isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.setClearColor(0x1a1a22, 1);
+    if (isMobile) this.renderer.shadowMap.autoUpdate = false;
+    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
+  }
+  resize() { this.renderer.setSize(window.innerWidth, window.innerHeight); }
+  setQuality(q) {
+    const r = this.renderer, isMobile = this.isMobile;
+    if (q === 'low') { r.setPixelRatio(0.75); r.shadowMap.enabled = false; r.toneMappingExposure = 1.2; }
+    else if (q === 'medium') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 1.25)); r.shadowMap.enabled = !isMobile; r.shadowMap.type = THREE.PCFShadowMap; r.toneMappingExposure = 1.1; }
+    else if (q === 'high') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.toneMappingExposure = 1.05; }
+    else { r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMappingExposure = 1.0; }
+  }
+  updateShadows() {
+    if (this.renderer.shadowMap.enabled && this.isMobile) {
+      if (!this._lastShadowUpdate || Date.now() - this._lastShadowUpdate > 200) {
+        this.renderer.shadowMap.needsUpdate = true;
+        this._lastShadowUpdate = Date.now();
+      }
+    }
+  }
+}
+
+// ============================================================
+// INPUT
+// ============================================================
+class Input {
+  constructor(domElement) {
+    this.dom = domElement;
+    this.keys = {};
+    this.mouse = { dx: 0, dy: 0, left: false, right: false };
+    this.locked = false;
+    this.isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    this.touch = {
+      moveX: 0, moveY: 0, cameraDX: 0, cameraDY: 0,
+      sprint: false, jump: false, crouch: false, interact: false, attack: false,
+      _joyId: null, _camId: null, _joyStart: { x: 0, y: 0 }, _camLast: { x: 0, y: 0 }
+    };
+    this._bindKeyboard();
+    if (!this.isTouch) this._bindMouse();
+    this._bindTouch();
+  }
+  _bindKeyboard() {
+    document.addEventListener('keydown', e => {
+      this.keys[e.code] = true;
+      if (e.code === 'Escape') this.onEscape?.();
+      if (e.code === 'Tab') e.preventDefault();
+    });
+    document.addEventListener('keyup', e => { this.keys[e.code] = false; });
+  }
+  _bindMouse() {
+    this.dom.addEventListener('click', () => { if (!this.locked) this.dom.requestPointerLock?.(); });
+    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === this.dom; });
+    document.addEventListener('mousemove', e => {
+      if (this.locked) { this.mouse.dx += e.movementX; this.mouse.dy += e.movementY; }
+    });
+    this.dom.addEventListener('mousedown', e => {
+      if (e.button === 0) this.mouse.left = true;
+      if (e.button === 2) this.mouse.right = true;
+    });
+    document.addEventListener('mouseup', e => {
+      if (e.button === 0) this.mouse.left = false;
+      if (e.button === 2) this.mouse.right = false;
+    });
+    this.dom.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  _bindTouch() {
+    const joyZone = document.getElementById('joystick-zone');
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+    const camZone = document.getElementById('camera-zone');
+    const T = this.touch;
+    const JOY_RADIUS = 60;
+    if (joyZone) {
+      joyZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (T._joyId !== null) return;
+        const t = e.changedTouches[0];
+        T._joyId = t.identifier;
+        T._joyStart.x = t.clientX; T._joyStart.y = t.clientY;
+        joyBase.style.left = (t.clientX - JOY_RADIUS) + 'px';
+        joyBase.style.top = (t.clientY - JOY_RADIUS) + 'px';
+        joyBase.style.bottom = 'auto';
+        joyBase.classList.add('active');
+        joyKnob.style.transform = 'translate(0,0)';
+      }, { passive: false });
+      joyZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier !== T._joyId) continue;
+          let dx = t.clientX - T._joyStart.x;
+          let dy = t.clientY - T._joyStart.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > JOY_RADIUS) { dx = (dx / dist) * JOY_RADIUS; dy = (dy / dist) * JOY_RADIUS; }
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          T.moveX = dx / JOY_RADIUS;
+          T.moveY = dy / JOY_RADIUS;
+        }
+      }, { passive: false });
+      const endJoy = e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === T._joyId) {
+            T._joyId = null; T.moveX = 0; T.moveY = 0;
+            joyBase.classList.remove('active');
+            joyKnob.style.transform = 'translate(0,0)';
+          }
+        }
+      };
+      joyZone.addEventListener('touchend', endJoy, { passive: false });
+      joyZone.addEventListener('touchcancel', endJoy, { passive: false });
+    }
+    if (camZone) {
+      camZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (T._camId !== null) return;
+        const t = e.changedTouches[0];
+        T._camId = t.identifier;
+        T._camLast.x = t.clientX; T._camLast.y = t.clientY;
+      }, { passive: false });
+      camZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier !== T._camId) continue;
+          const dx = t.clientX - T._camLast.x;
+          const dy = t.clientY - T._camLast.y;
+          T.cameraDX += dx; T.cameraDY += dy;
+          T._camLast.x = t.clientX; T._camLast.y = t.clientY;
+        }
+      }, { passive: false });
+      const endCam = e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === T._camId) T._camId = null;
+        }
+      };
+      camZone.addEventListener('touchend', endCam, { passive: false });
+      camZone.addEventListener('touchcancel', endCam, { passive: false });
+    }
+    const bindBtn = (id, action) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('touchstart', e => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        if (action === 'sprint') { T.sprint = !T.sprint; btn.classList.toggle('sprint-on', T.sprint); }
+        else if (action === 'jump') { T.jump = true; }
+        else if (action === 'crouch') { T.crouch = !T.crouch; btn.classList.toggle('sprint-on', T.crouch); }
+        else if (action === 'attack') { T.attack = true; }
+        else if (action === 'interact') { T.interact = true; }
+      }, { passive: false });
+      btn.addEventListener('touchend', e => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+      }, { passive: false });
+    };
+    bindBtn('btn-sprint', 'sprint');
+    bindBtn('btn-jump', 'jump');
+    bindBtn('btn-crouch', 'crouch');
+    bindBtn('btn-attack', 'attack');
+    bindBtn('btn-interact', 'interact');
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', e => {
+      if (e.target.closest('#game-root')) {
+        if (!e.target.closest('.panel-header, .inventory-tabs, .diary-tabs, #inventory-grid, #diary-content, .settings-content, #map-canvas, #pause-menu, #main-menu')) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+  }
+  isDown(code) {
+    if (this.keys[code]) return true;
+    const T = this.touch;
+    if (code === 'ShiftLeft' || code === 'ShiftRight') return T.sprint;
+    if (code === 'ControlLeft' || code === 'ControlRight') return T.crouch;
+    return false;
+  }
+  getMoveVector() {
+    let x = 0, z = 0;
+    if (this.keys['KeyW']) z += 1;
+    if (this.keys['KeyS']) z -= 1;
+    if (this.keys['KeyA']) x -= 1;
+    if (this.keys['KeyD']) x += 1;
+    if (this.touch.moveX !== 0 || this.touch.moveY !== 0) {
+      x = this.touch.moveX; z = -this.touch.moveY;
+    }
+    const len = Math.hypot(x, z);
+    if (len > 1) { x /= len; z /= len; }
+    return { x, z };
+  }
+  consumeMouseDelta() {
+    const d = { dx: this.mouse.dx, dy: this.mouse.dy };
+    this.mouse.dx = 0; this.mouse.dy = 0;
+    d.dx += this.touch.cameraDX;
+    d.dy += this.touch.cameraDY;
+    this.touch.cameraDX = 0; this.touch.cameraDY = 0;
+    return d;
+  }
+  consumeJump() { if (this.touch.jump) { this.touch.jump = false; return true; } return false; }
+  consumeAttack() { if (this.touch.attack) { this.touch.attack = false; return true; } if (this.mouse.left) { this.mouse.left = false; return true; } return false; }
+  consumeInteract() { if (this.touch.interact) { this.touch.interact = false; return true; } if (this.keys['KeyE']) { this.keys['KeyE'] = false; return true; } return false; }
+  unlock() { if (document.pointerLockElement) document.exitPointerLock?.(); }
+}
+
+// ============================================================
+// CAMERA
+// ============================================================
+class ThirdPersonCamera {
+  constructor(camera, target) {
+    this.camera = camera;
+    this.target = target;
+    this.yaw = 0; this.pitch = -0.25;
+    this.distance = 4.5; this.minDistance = 1.5; this.maxDistance = 8;
+    this.sensitivity = 0.0022; this.currentDistance = 4.5;
+    this._targetPos = new THREE.Vector3();
+    this._desired = new THREE.Vector3();
+    this._raycaster = new THREE.Raycaster();
+    this._colliders = [];
+  }
+  setColliders(list) { this._colliders = list; }
+  handleMouse(dx, dy) {
+    this.yaw -= dx * this.sensitivity;
+    this.pitch -= dy * this.sensitivity;
+    this.pitch = Math.max(-1.2, Math.min(0.6, this.pitch));
+  }
+  update(dt) {
+    const headOffset = new THREE.Vector3(0, 1.6, 0);
+    this._targetPos.copy(this.target.position).add(headOffset);
+    const dir = new THREE.Vector3(
+      Math.sin(this.yaw) * Math.cos(this.pitch),
+      Math.sin(this.pitch),
+      Math.cos(this.yaw) * Math.cos(this.pitch)
+    ).normalize();
+    let dist = this.distance;
+    if (this._colliders.length > 0) {
+      this._raycaster.set(this._targetPos, dir.clone().negate());
+      this._raycaster.far = this.distance;
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length > 0) dist = Math.max(this.minDistance, hits[0].distance * 0.85);
+    }
+    this.currentDistance += (dist - this.currentDistance) * Math.min(1, dt * 10);
+    this._desired.copy(this._targetPos).sub(dir.multiplyScalar(this.currentDistance));
+    this.camera.position.lerp(this._desired, Math.min(1, dt * 12));
+    this.camera.lookAt(this._targetPos);
+  }
+  snapTo(position, lookAt) { this.camera.position.copy(position); this.camera.lookAt(lookAt); }
+}
+
+// ============================================================
+// PLAYER
+// ============================================================
+class Player {
+  constructor(scene) {
+    this.scene = scene;
+    this.object = new THREE.Group();
+    this.object.position.set(0, 0, 0);
+    this.velocity = new THREE.Vector3();
+    this.onGround = true; this.speed = 0;
+    this.maxSpeed = 5.5; this.sprintMultiplier = 1.7; this.crouchMultiplier = 0.5;
+    this.isCrouching = false; this.isSprinting = false;
+    this.stamina = 100; this.bobPhase = 0;
+    this._build();
+    scene.add(this.object);
+  }
+  _build() {
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xb98a6d, roughness: 0.75 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: 0x3a2e24, roughness: 0.85, metalness: 0.05 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.9 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.8, metalness: 0.1 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x2a1e14, roughness: 0.85 });
+    const backpackMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.95 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.55, 6, 12), jacketMat);
+    torso.position.y = 1.15; torso.castShadow = true; torso.receiveShadow = true;
+    this.object.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), skinMat);
+    head.position.y = 1.68; head.castShadow = true;
+    this.object.add(head);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+    hair.position.y = 1.72; hair.castShadow = true;
+    this.object.add(hair);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.12, 10), skinMat);
+    neck.position.y = 1.5;
+    this.object.add(neck);
+    this.leftArm = this._makeLimb(jacketMat, skinMat); this.leftArm.position.set(-0.28, 1.45, 0); this.object.add(this.leftArm);
+    this.rightArm = this._makeLimb(jacketMat, skinMat); this.rightArm.position.set(0.28, 1.45, 0); this.object.add(this.rightArm);
+    this.leftLeg = this._makeLeg(pantsMat, bootMat); this.leftLeg.position.set(-0.13, 0.75, 0); this.object.add(this.leftLeg);
+    this.rightLeg = this._makeLeg(pantsMat, bootMat); this.rightLeg.position.set(0.13, 0.75, 0); this.object.add(this.rightLeg);
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.18), backpackMat);
+    backpack.position.set(0, 1.2, -0.24); backpack.castShadow = true;
+    this.object.add(backpack);
+    this.head = head;
+  }
+  _makeLimb(clothMat, skinMat) {
+    const g = new THREE.Group();
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.28, 4, 8), clothMat);
+    upper.position.y = -0.2; upper.castShadow = true; g.add(upper);
+    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.24, 4, 8), skinMat);
+    lower.position.y = -0.5; lower.castShadow = true; g.add(lower);
+    return g;
+  }
+  _makeLeg(clothMat, bootMat) {
+    const g = new THREE.Group();
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.32, 4, 8), clothMat);
+    upper.position.y = -0.24; upper.castShadow = true; g.add(upper);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.22, 0.24), bootMat);
+    boot.position.y = -0.6; boot.castShadow = true; g.add(boot);
+    return g;
+  }
+  update(dt, input, camera) {
+    const forward = new THREE.Vector3(-Math.sin(camera.yaw), 0, -Math.cos(camera.yaw));
+    const right = new THREE.Vector3(Math.cos(camera.yaw), 0, -Math.sin(camera.yaw));
+    const mv = input.getMoveVector();
+    const moveDir = new THREE.Vector3();
+    moveDir.addScaledVector(forward, mv.z);
+    moveDir.addScaledVector(right, mv.x);
+    if (moveDir.lengthSq() > 0) moveDir.normalize();
+    this.isCrouching = input.isDown('ControlLeft') || input.isDown('ControlRight');
+    this.isSprinting = (input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && mv.z > 0.2 && !this.isCrouching && this.stamina > 5;
+    let targetSpeed = this.maxSpeed;
+    if (this.isSprinting) { targetSpeed *= this.sprintMultiplier; this.stamina = Math.max(0, this.stamina - dt * 12); }
+    else if (this.isCrouching) { targetSpeed *= this.crouchMultiplier; this.stamina = Math.min(100, this.stamina + dt * 4); }
+    else { this.stamina = Math.min(100, this.stamina + dt * 6); }
+    const desiredVel = moveDir.multiplyScalar(targetSpeed);
+    this.velocity.x += (desiredVel.x - this.velocity.x) * Math.min(1, dt * 10);
+    this.velocity.z += (desiredVel.z - this.velocity.z) * Math.min(1, dt * 10);
+    this.velocity.y -= 25 * dt;
+    this.object.position.x += this.velocity.x * dt;
+    this.object.position.z += this.velocity.z * dt;
+    const groundHeight = 0;
+    if (this.object.position.y + this.velocity.y * dt <= groundHeight) {
+      this.object.position.y = groundHeight; this.velocity.y = 0; this.onGround = true;
+    } else { this.object.position.y += this.velocity.y * dt; this.onGround = false; }
+    if ((input.isDown('Space') || input.consumeJump()) && this.onGround) {
+      this.velocity.y = 8; this.onGround = false;
+    }
+    if (moveDir.lengthSq() > 0.01) {
+      const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+      let current = this.object.rotation.y;
+      let diff = targetAngle - current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.object.rotation.y += diff * Math.min(1, dt * 12);
+    }
+    const speed2D = Math.hypot(this.velocity.x, this.velocity.z);
+    this.speed = speed2D;
+    this.bobPhase += speed2D * dt * 1.5;
+    const swing = Math.sin(this.bobPhase * 6) * Math.min(speed2D / this.maxSpeed, 1) * 0.9;
+    const swing2 = Math.sin(this.bobPhase * 6 + Math.PI) * Math.min(speed2D / this.maxSpeed, 1) * 0.9;
+    this.leftArm.rotation.x = swing;
+    this.rightArm.rotation.x = swing2;
+    this.leftLeg.rotation.x = swing2 * 0.8;
+    this.rightLeg.rotation.x = swing * 0.8;
+    this.head.position.y = 1.68 + Math.abs(Math.sin(this.bobPhase * 6)) * 0.03 * Math.min(speed2D / this.maxSpeed, 1);
+    const targetScaleY = this.isCrouching ? 0.7 : 1;
+    this.object.scale.y += (targetScaleY - this.object.scale.y) * Math.min(1, dt * 8);
+  }
+  applyCollision(bounds) {
+    if (!bounds) return;
+    for (const box of bounds) {
+      if (box.containsPoint(this.object.position)) {
+        const p = this.object.position;
+        const dLeft = p.x - box.min.x, dRight = box.max.x - p.x;
+        const dBack = p.z - box.min.z, dFront = box.max.z - p.z;
+        const min = Math.min(dLeft, dRight, dBack, dFront);
+        if (min === dLeft) p.x = box.min.x - 0.1;
+        else if (min === dRight) p.x = box.max.x + 0.1;
+        else if (min === dBack) p.z = box.min.z - 0.1;
+        else p.z = box.max.z + 0.1;
+        this.velocity.x = 0; this.velocity.z = 0;
+      }
+    }
+  }
+}
+
+// ============================================================
+// WORLD
+// ============================================================
+class World {
+  constructor(scene) {
+    this.scene = scene;
+    this.colliders = [];
+    this.interactables = [];
+    this.regions = {};
+    this._buildStation12();
+  }
+  _mat(color, rough = 0.9, metal = 0) {
+    return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+  }
+  _addBox(x, y, z, sx, sy, sz, mat, opts = {}) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+    m.position.set(x, y, z);
+    m.castShadow = opts.castShadow !== false;
+    m.receiveShadow = true;
+    this.scene.add(m);
+    if (opts.collider) {
+      const box = new THREE.Box3().setFromObject(m);
+      this.colliders.push(box);
+    }
+    return m;
+  }
+  _buildStation12() {
+    const groundMat = this._mat(0x2a241e, 0.98);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200, 64, 64), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    const colors = [];
+    const pos = ground.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const v = 0.85 + Math.random() * 0.15;
+      colors.push(0.16 * v, 0.14 * v, 0.11 * v);
+    }
+    ground.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    ground.material.vertexColors = true;
+    this.scene.add(ground);
+    this._buildStation();
+    this._buildShack(-18, 0, -12, 6, 3.5, 5, 0x4a3a2a);
+    this._buildShack(18, 0, -14, 7, 4, 6, 0x3a2f24);
+    this._buildShack(-20, 0, 14, 5, 3, 6, 0x554433);
+    this._buildShack(15, 0, 15, 6, 3.5, 5, 0x4a3a2a);
+    this._buildShack(0, 0, 22, 5, 3, 5, 0x3f352a);
+    this._buildTower(-25, 0, 0);
+    this._buildTower(25, 0, 5);
+    this._buildWalls();
+    this._scatterProps();
+    this._buildCampfire(0, 0, 5);
+    this._buildRadio(0, 0, -3);
+  }
+  _buildStation() {
+    this._addBox(0, 0.3, -8, 30, 0.6, 8, this._mat(0x4a4438, 0.95), { collider: true });
+    const roofMat = this._mat(0x3a1e1a, 0.9, 0.05);
+    this._addBox(0, 5.2, -8, 30, 0.3, 8, roofMat, { collider: false });
+    for (let i = -3; i <= 3; i++) {
+      this._addBox(i * 4.2, 2.8, -4.2, 0.25, 4.8, 0.25, this._mat(0x2a1e14, 0.9, 0.1), { collider: true });
+      this._addBox(i * 4.2, 2.8, -11.8, 0.25, 4.8, 0.25, this._mat(0x2a1e14, 0.9, 0.1), { collider: true });
+    }
+    this._addBox(-15, 2, -8, 0.4, 4, 8, this._mat(0x5a5148, 0.95), { collider: true });
+    this._addBox(15, 2, -8, 0.4, 4, 8, this._mat(0x5a5148, 0.95), { collider: true });
+    this._addBox(0, 2, -8, 8, 3.8, 0.3, this._mat(0x3a2f24, 0.9), { collider: true });
+    this._addBox(-1, 2, -8, 1.5, 3.5, 0.35, this._mat(0x5a4a3a, 0.85, 0.05), { collider: true });
+    this._addBox(-6, 0.6, -6, 3, 0.15, 0.6, this._mat(0x3a2a1a, 0.85), { collider: false });
+    this._addBox(6, 0.6, -6, 3, 0.15, 0.6, this._mat(0x3a2a1a, 0.85), { collider: false });
+    for (const bx of [-7.3, -4.7, 4.7, 7.3]) {
+      this._addBox(bx, 0.3, -6, 0.15, 0.6, 0.15, this._mat(0x2a1a10, 0.9), { collider: false });
+    }
+  }
+  _buildShack(x, y, z, w, h, d, color) {
+    const mat = this._mat(color, 0.95);
+    this._addBox(x, y + 0.15, z, w, 0.3, d, mat, { collider: true });
+    const wallMat = this._mat(color, 0.95);
+    this._addBox(x, y + h / 2, z + d / 2, w, h, 0.2, wallMat, { collider: true });
+    this._addBox(x, y + h / 2, z - d / 2, w, h, 0.2, wallMat, { collider: true });
+    this._addBox(x - w / 2, y + h / 2, z, 0.2, h, d, wallMat, { collider: true });
+    this._addBox(x + w / 2, y + h / 2, z, 0.2, h, d, wallMat, { collider: true });
+    const roofMat = this._mat(0x2a1e14, 0.85);
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.1, 0.15, d * 0.75), roofMat);
+    r1.position.set(x, y + h + 0.4, z + d * 0.18);
+    r1.rotation.x = -0.5; r1.castShadow = true;
+    this.scene.add(r1);
+    const r2 = r1.clone();
+    r2.position.z = z - d * 0.18; r2.rotation.x = 0.5;
+    this.scene.add(r2);
+    this._addBox(x, y + 1.1, z + d / 2 + 0.01, 1.1, 2.2, 0.05, this._mat(0x1a1410, 0.9, 0.1), { collider: false });
+  }
+  _buildTower(x, y, z) {
+    const mat = this._mat(0x3a2e24, 0.9);
+    for (const dx of [-0.8, 0.8]) for (const dz of [-0.8, 0.8]) {
+      this._addBox(x + dx, y + 3, z + dz, 0.15, 6, 0.15, mat, { collider: false });
+    }
+    this._addBox(x, y + 6, z, 2.4, 0.15, 2.4, mat, { collider: false });
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.2, 4), this._mat(0x2a1e14, 0.85));
+    roof.position.set(x, y + 7.2, z);
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    this.scene.add(roof);
+  }
+  _buildWalls() {
+    const mat = this._mat(0x5a5148, 0.95);
+    for (let i = -40; i <= 40; i += 4) {
+      if (Math.abs(i) < 6) continue;
+      this._addBox(i, 1.5, -30, 3.8, 3, 0.5, mat, { collider: true });
+    }
+    for (let i = -30; i <= 30; i += 4) this._addBox(-40, 1.5, i, 0.5, 3, 3.8, mat, { collider: true });
+    for (let i = -30; i <= 30; i += 4) this._addBox(40, 1.5, i, 0.5, 3, 3.8, mat, { collider: true });
+    for (let i = -40; i <= 40; i += 4) this._addBox(i, 1.5, 35, 3.8, 3, 0.5, mat, { collider: true });
+  }
+  _scatterProps() {
+    this._buildCar(-12, 0, -22, 0x4a3a2a);
+    this._buildCar(10, 0, -24, 0x2a3a4a);
+    this._buildCar(-16, 0, 8, 0x4a2a2a);
+    for (let i = 0; i < 6; i++) this._addBox(-8 + i * 1.2, 0.5, 8, 0.7, 1, 0.7, this._mat(0x3a3a2a, 0.85, 0.2), { collider: true });
+    for (let i = 0; i < 5; i++) this._addBox(8 + (i % 3) * 0.8, 0.4, 8 + Math.floor(i / 3) * 0.8, 0.7, 0.7, 0.7, this._mat(0x5a4a2a, 0.95), { collider: true });
+    this._addBox(0, 1.5, -18, 0.15, 3, 0.15, this._mat(0x3a2e24, 0.9), { collider: false });
+    this._addBox(0, 2.8, -18, 3, 0.8, 0.1, this._mat(0x7a6a4a, 0.7), { collider: false });
+    for (const px of [-25, -10, 10, 25]) {
+      this._addBox(px, 2.5, -20, 0.12, 5, 0.12, this._mat(0x2a1e14, 0.9, 0.2), { collider: false });
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffcc66, emissive: 0xffaa44, emissiveIntensity: 2, roughness: 0.4 })
+      );
+      lamp.position.set(px, 5, -20);
+      this.scene.add(lamp);
+    }
+  }
+  _buildCar(x, y, z, color) {
+    const mat = this._mat(color, 0.7, 0.3);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.2, metalness: 0.5, transparent: true, opacity: 0.7 });
+    this._addBox(x, y + 0.7, z, 4, 0.8, 1.8, mat, { collider: true });
+    this._addBox(x - 0.3, y + 1.3, z, 2, 0.6, 1.6, mat, { collider: false });
+    this._addBox(x - 0.3, y + 1.3, z + 0.81, 1.8, 0.5, 0.02, glassMat, { collider: false, castShadow: false });
+    this._addBox(x - 0.3, y + 1.3, z - 0.81, 1.8, 0.5, 0.02, glassMat, { collider: false, castShadow: false });
+    for (const wx of [-1.3, 1.3]) for (const wz of [-0.85, 0.85]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12), this._mat(0x1a1a1a, 0.9));
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(x + wx, y + 0.35, z + wz);
+      wheel.castShadow = true;
+      this.scene.add(wheel);
+    }
+    this._addBox(x + 2, y + 0.75, z + 0.6, 0.1, 0.2, 0.3, this._mat(0xdddddd, 0.3, 0.8), { collider: false, castShadow: false });
+    this._addBox(x + 2, y + 0.75, z - 0.6, 0.1, 0.2, 0.3, this._mat(0xdddddd, 0.3, 0.8), { collider: false, castShadow: false });
+  }
+  _buildCampfire(x, y, z) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18), this._mat(0x5a5048, 0.95));
+      stone.position.set(x + Math.cos(a) * 0.6, y + 0.1, z + Math.sin(a) * 0.6);
+      stone.rotation.set(Math.random(), Math.random(), Math.random());
+      stone.castShadow = true;
+      this.scene.add(stone);
+    }
+    for (let i = 0; i < 4; i++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.9, 6), this._mat(0x2a1a10, 0.95));
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = (i / 4) * Math.PI;
+      log.position.set(x, y + 0.15, z);
+      log.castShadow = true;
+      this.scene.add(log);
+    }
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 8), new THREE.MeshBasicMaterial({ color: 0xff7722 }));
+    fire.position.set(x, y + 0.5, z);
+    this.scene.add(fire);
+    const fireLight = new THREE.PointLight(0xff8833, 3, 12, 2);
+    fireLight.position.set(x, y + 0.8, z);
+    this.scene.add(fireLight);
+    this._campfire = { fire, light: fireLight, pos: new THREE.Vector3(x, y, z) };
+  }
+  _buildRadio(x, y, z) {
+    this._addBox(x, y + 0.5, z, 1.6, 0.1, 0.8, this._mat(0x3a2a1a, 0.8), { collider: true });
+    for (const dx of [-0.7, 0.7]) for (const dz of [-0.3, 0.3]) {
+      this._addBox(x + dx, y + 0.25, z + dz, 0.1, 0.5, 0.1, this._mat(0x2a1a10, 0.9), { collider: false });
+    }
+    this._addBox(x, y + 0.75, z, 0.6, 0.4, 0.35, this._mat(0x2a2a2a, 0.6, 0.5), { collider: false });
+    this._addBox(x + 0.25, y + 1.4, z, 0.02, 0.9, 0.02, this._mat(0x888888, 0.4, 0.7), { collider: false });
+    const display = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.15), new THREE.MeshBasicMaterial({ color: 0x66ff88 }));
+    display.position.set(x, y + 0.85, z + 0.18);
+    this.scene.add(display);
+    this.interactables.push({
+      id: 'radio-community', position: new THREE.Vector3(x, y + 0.85, z),
+      radius: 2.2, label: 'Ligar o rádio', key: 'E', handled: false
+    });
+  }
+  updateCampfire(t) {
+    if (!this._campfire) return;
+    const flicker = 0.6 + Math.random() * 0.4;
+    this._campfire.light.intensity = 3 * flicker;
+    this._campfire.fire.scale.y = 0.9 + Math.sin(t * 8) * 0.15;
+    this._campfire.fire.rotation.y = t * 2;
+  }
+  getSpawnPoint() { return new THREE.Vector3(0, 0, 12); }
+}
+
+// ============================================================
+// ENVIRONMENT
+// ============================================================
+class Environment {
+  constructor(scene) {
+    this.scene = scene;
+    this.timeOfDay = 10; this.daySpeed = 0.05;
+    this.weather = 'clear'; this.wind = 0.5;
+    this._setupSky();
+    this._setupLights();
+  }
+  _setupSky() {
+    const skyGeo = new THREE.SphereGeometry(400, 32, 16);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        topColor: { value: new THREE.Color(0x0a1020) },
+        bottomColor: { value: new THREE.Color(0x4a3828) },
+        offset: { value: 50 },
+        exponent: { value: 0.8 }
+      },
+      vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; uniform float offset; uniform float exponent; varying vec3 vPos; void main(){ float h = normalize(vPos + vec3(0.0, offset, 0.0)).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h,0.0), exponent), 0.0)), 1.0); }`
+    });
+    this.sky = new THREE.Mesh(skyGeo, skyMat);
+    this.scene.add(this.sky);
+  }
+  _setupLights() {
+    this.ambient = new THREE.AmbientLight(0x404a5a, 0.6);
+    this.scene.add(this.ambient);
+    this.hemi = new THREE.HemisphereLight(0x8ba8c8, 0x3a2e24, 0.7);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffe4b0, 1.6);
+    this.sun.position.set(50, 80, 30);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.left = -60; this.sun.shadow.camera.right = 60;
+    this.sun.shadow.camera.top = 60; this.sun.shadow.camera.bottom = -60;
+    this.sun.shadow.camera.near = 1; this.sun.shadow.camera.far = 200;
+    this.sun.shadow.bias = -0.0005;
+    this.scene.add(this.sun);
+    this.scene.add(this.sun.target);
+    this.scene.fog = new THREE.FogExp2(0x2a2620, 0.012);
+  }
+  update(dt) {
+    this.timeOfDay += dt * this.daySpeed;
+    if (this.timeOfDay >= 24) this.timeOfDay -= 24;
+    const angle = ((this.timeOfDay - 6) / 24) * Math.PI * 2;
+    const sunY = Math.sin(angle);
+    const sunX = Math.cos(angle);
+    this.sun.position.set(sunX * 80, Math.max(sunY * 80, -10), 40);
+    this.sun.target.position.set(0, 0, 0);
+    const dayFactor = Math.max(0, sunY);
+    this.sun.intensity = 0.15 + dayFactor * 1.8;
+    const nightColor = new THREE.Color(0x0a1020);
+    const dayColor = new THREE.Color(0xbfd8f0);
+    const duskColor = new THREE.Color(0xc07a4a);
+    let skyTop, skyBottom, ambColor, hemiSky;
+    if (dayFactor > 0.3) {
+      skyTop = dayColor.clone().lerp(new THREE.Color(0x3a6a9a), 0.3);
+      skyBottom = dayColor.clone().lerp(new THREE.Color(0xa0c0d8), 0.4);
+      ambColor = dayColor.clone().multiplyScalar(0.7);
+      hemiSky = dayColor.clone().lerp(new THREE.Color(0x6688bb), 0.4);
+    } else if (dayFactor > 0.05) {
+      const t = dayFactor / 0.3;
+      skyTop = nightColor.clone().lerp(duskColor, t * 0.6);
+      skyBottom = new THREE.Color(0x4a3020).lerp(duskColor, t);
+      ambColor = new THREE.Color(0x404a5a).lerp(duskColor, t * 0.5);
+      hemiSky = new THREE.Color(0x4a5a6a).lerp(duskColor, t * 0.6);
+    } else {
+      skyTop = nightColor.clone();
+      skyBottom = new THREE.Color(0x1a1820);
+      ambColor = new THREE.Color(0x1a2233);
+      hemiSky = new THREE.Color(0x2a3a5a);
+    }
+    this.sky.material.uniforms.topColor.value.copy(skyTop);
+    this.sky.material.uniforms.bottomColor.value.copy(skyBottom);
+    this.ambient.color.copy(ambColor);
+    this.hemi.color.copy(hemiSky);
+    if (dayFactor > 0.3) this.sun.color.setHex(0xffe4b0);
+    else if (dayFactor > 0.05) this.sun.color.setHex(0xff8844);
+    else this.sun.color.setHex(0x334466);
+    this.scene.fog.color.copy(skyBottom.clone().lerp(skyTop, 0.3));
+    if (this.weather === 'fog') this.scene.fog.density = 0.05;
+    else if (this.weather === 'rain') this.scene.fog.density = 0.025;
+    else if (this.weather === 'storm') this.scene.fog.density = 0.035;
+    else this.scene.fog.density = 0.012;
+  }
+  setWeather(w) { this.weather = w; }
+  setTime(h) { this.timeOfDay = h; }
+}
+
+// ============================================================
+// WEATHER
+// ============================================================
+class Weather {
+  constructor(scene) {
+    this.scene = scene;
+    this.type = 'clear';
+    this.rain = null;
+    this.flash = 0;
+    this._lightningTimer = 0;
+  }
+  setType(type) {
+    this.type = type;
+    this._clear();
+    if (type === 'rain' || type === 'storm') this._createRain(type === 'storm' ? 1200 : 600);
+  }
+  _clear() {
+    if (this.rain) {
+      this.scene.remove(this.rain);
+      this.rain.geometry.dispose();
+      this.rain.material.dispose();
+      this.rain = null;
+    }
+  }
+  _createRain(count) {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    const speeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 60;
+      positions[i * 3 + 1] = Math.random() * 30;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+      speeds[i] = 25 + Math.random() * 15;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0x99bbdd, size: 0.06, transparent: true, opacity: 0.55,
+      depthWrite: false, sizeAttenuation: true
+    });
+    this.rain = new THREE.Points(geo, mat);
+    this.rain.userData.speeds = speeds;
+    this.scene.add(this.rain);
+  }
+  update(dt, camera) {
+    if (!this.rain) return;
+    const pos = this.rain.geometry.attributes.position;
+    const speeds = this.rain.userData.speeds;
+    for (let i = 0; i < pos.count; i++) {
+      pos.array[i * 3 + 1] -= speeds[i] * dt;
+      if (pos.array[i * 3 + 1] < 0) {
+        pos.array[i * 3 + 1] = 30;
+        pos.array[i * 3] = camera.position.x + (Math.random() - 0.5) * 60;
+        pos.array[i * 3 + 2] = camera.position.z + (Math.random() - 0.5) * 60;
+      }
+    }
+    pos.needsUpdate = true;
+    if (this.type === 'storm') {
+      this._lightningTimer -= dt;
+      if (this._lightningTimer <= 0) {
+        this._lightningTimer = 3 + Math.random() * 8;
+        this.flash = 1;
+      }
+    }
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 6);
+  }
+}
+
+// ============================================================
+// SURVIVAL
+// ============================================================
+class Survival {
+  constructor() {
+    this.health = 100; this.maxHealth = 100;
+    this.hunger = 100; this.thirst = 100; this.energy = 100;
+    this.temperature = 22;
+    this.wounds = [];
+    this.hungerRate = 0.05; this.thirstRate = 0.08; this.energyRate = 0.02;
+  }
+  update(dt, sprinting, resting) {
+    this.hunger = Math.max(0, this.hunger - this.hungerRate * dt * (sprinting ? 1.5 : 1));
+    this.thirst = Math.max(0, this.thirst - this.thirstRate * dt * (sprinting ? 1.8 : 1));
+    if (sprinting) this.energy = Math.max(0, this.energy - this.energyRate * dt * 5);
+    else if (resting) this.energy = Math.min(100, this.energy + dt * 2);
+    else this.energy = Math.max(0, this.energy - this.energyRate * dt);
+    if (this.hunger < 20 || this.thirst < 20) this.health = Math.max(0, this.health - dt * 0.3);
+    if (this.hunger === 0) this.health = Math.max(0, this.health - dt * 0.5);
+    if (this.thirst === 0) this.health = Math.max(0, this.health - dt * 0.8);
+    if (this.temperature < 5 || this.temperature > 40) this.health = Math.max(0, this.health - dt * 0.2);
+  }
+  damage(amount) { this.health = Math.max(0, this.health - amount); }
+  heal(amount) { this.health = Math.min(this.maxHealth, this.health + amount); }
+  eat(amount = 40) { this.hunger = Math.min(100, this.hunger + amount); }
+  drink(amount = 40) { this.thirst = Math.min(100, this.thirst + amount); }
+  rest(amount = 30) { this.energy = Math.min(100, this.energy + amount); }
+  isDead() { return this.health <= 0; }
+}
+
+// ============================================================
+// INVENTORY
+// ============================================================
+const ITEM_DB = {
+  water: { id: 'water', name: 'Água', icon: '💧', category: 'drink', desc: 'Água potável. Recupera sede.', effect: { thirst: 45 }, qty: 1, weight: 0.5, usable: true },
+  cannedFood: { id: 'cannedFood', name: 'Comida Enlatada', icon: '🥫', category: 'food', desc: 'Comida enlatada antiga. Recupera fome.', effect: { hunger: 40 }, qty: 1, weight: 0.4, usable: true },
+  bread: { id: 'bread', name: 'Pão Seco', icon: '🍞', category: 'food', desc: 'Pão duro, mas comestível.', effect: { hunger: 25 }, qty: 1, weight: 0.2, usable: true },
+  medkit: { id: 'medkit', name: 'Kit Médico', icon: '🩹', category: 'material', desc: 'Kit de primeiros socorros. Recupera saúde.', effect: { health: 50 }, qty: 1, weight: 0.8, usable: true },
+  bandage: { id: 'bandage', name: 'Bandagem', icon: '🧵', category: 'material', desc: 'Bandagem simples.', effect: { health: 20 }, qty: 1, weight: 0.1, usable: true },
+  flashlight: { id: 'flashlight', name: 'Lanterna', icon: '🔦', category: 'tool', desc: 'Lanterna com bateria fraca.', effect: {}, qty: 1, weight: 0.5, usable: false },
+  wrench: { id: 'wrench', name: 'Chave Inglesa', icon: '🔧', category: 'tool', desc: 'Ferramenta para reparos.', effect: {}, qty: 1, weight: 0.6, usable: false },
+  scrapMetal: { id: 'scrapMetal', name: 'Sucata de Metal', icon: '⚙️', category: 'material', desc: 'Metal velho, útil para consertos.', effect: {}, qty: 1, weight: 0.3, usable: false },
+  cloth: { id: 'cloth', name: 'Tecido', icon: '🧶', category: 'material', desc: 'Pedaço de tecido resistente.', effect: {}, qty: 1, weight: 0.1, usable: false },
+  photoFamily: { id: 'photoFamily', name: 'Fotografia da Família', icon: '📷', category: 'quest', desc: 'Foto antiga de Caio, Marina e Sofia. Um passado que insiste em existir.', effect: {}, qty: 1, weight: 0.01, usable: false, undroppable: true },
+  docEclipse: { id: 'docEclipse', name: 'Documento ECLIPSE', icon: '📄', category: 'doc', desc: 'Registro técnico sobre o projeto ECLIPSE.', effect: {}, qty: 1, weight: 0.02, usable: false },
+  recordingMarina: { id: 'recordingMarina', name: 'Gravação de Marina', icon: '🎙️', category: 'quest', desc: 'Gravação de áudio de Marina sobre o projeto.', effect: {}, qty: 1, weight: 0.05, usable: false, undroppable: true },
+  radioPart: { id: 'radioPart', name: 'Peça de Rádio', icon: '📻', category: 'quest', desc: 'Componente usado para reparar o rádio.', effect: {}, qty: 1, weight: 0.3, usable: false },
+  keyCard: { id: 'keyCard', name: 'Cartão de Acesso', icon: '🪪', category: 'quest', desc: 'Cartão Vértice com acesso restrito.', effect: {}, qty: 1, weight: 0.01, usable: false, undroppable: true }
+};
+
+class Inventory {
+  constructor() { this.items = {}; this.capacity = 20; }
+  count() { let n = 0; for (const k in this.items) n += this.items[k]; return n; }
+  add(itemId, qty = 1) {
+    if (this.count() + qty > this.capacity) return false;
+    this.items[itemId] = (this.items[itemId] || 0) + qty;
+    return true;
+  }
+  remove(itemId, qty = 1) {
+    if (!this.items[itemId]) return false;
+    this.items[itemId] -= qty;
+    if (this.items[itemId] <= 0) delete this.items[itemId];
+    return true;
+  }
+  has(itemId) { return !!this.items[itemId]; }
+  getQty(itemId) { return this.items[itemId] || 0; }
+  list() { return Object.entries(this.items).map(([id, qty]) => ({ ...ITEM_DB[id], qty })); }
+  use(itemId, survival) {
+    const def = ITEM_DB[itemId];
+    if (!def || !def.usable || !this.has(itemId)) return false;
+    if (def.effect.health) survival.heal(def.effect.health);
+    if (def.effect.hunger) survival.eat(def.effect.hunger);
+    if (def.effect.thirst) survival.drink(def.effect.thirst);
+    this.remove(itemId, 1);
+    return true;
+  }
+}
+
+// ============================================================
+// NPC
+// ============================================================
+class NPC {
+  constructor(scene, options = {}) {
+    this.scene = scene;
+    this.name = options.name || 'Sobrevivente';
+    this.color = options.color || 0x554433;
+    this.state = 'idle';
+    this.position = options.position?.clone() || new THREE.Vector3();
+    this.homePosition = this.position.clone();
+    this.patrolPoints = options.patrolPoints || [];
+    this.patrolIndex = 0;
+    this.waitTimer = 0;
+    this.speed = options.speed || 1.5;
+    this.interactable = options.interactable !== false;
+    this.dialogue = options.dialogue || null;
+    this.hostile = options.hostile || false;
+    this.health = options.health || 60;
+    this.alertness = 0;
+    this.viewDistance = 18;
+    this.attackCooldown = 0;
+    this._build();
+    scene.add(this.object);
+    if (this.dialogue) this.object.userData.npc = this;
+  }
+  _build() {
+    this.object = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xb98a6d, roughness: 0.75 });
+    const clothMat = new THREE.MeshStandardMaterial({ color: this.color, roughness: 0.9 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.9 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.5, 6, 12), clothMat);
+    torso.position.y = 1.15; torso.castShadow = true;
+    this.object.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), skinMat);
+    head.position.y = 1.63; head.castShadow = true;
+    this.object.add(head);
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.85 })
+    );
+    hair.position.y = 1.67;
+    this.object.add(hair);
+    this.leftArm = this._limb(clothMat, skinMat, -0.28);
+    this.rightArm = this._limb(clothMat, skinMat, 0.28);
+    this.leftLeg = this._leg(pantsMat, -0.13);
+    this.rightLeg = this._leg(pantsMat, 0.13);
+  }
+  _limb(clothMat, skinMat, x) {
+    const g = new THREE.Group();
+    const u = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.26, 4, 8), clothMat);
+    u.position.y = -0.18; u.castShadow = true; g.add(u);
+    const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 8), skinMat);
+    l.position.y = -0.46; l.castShadow = true; g.add(l);
+    g.position.set(x, 1.42, 0);
+    this.object.add(g);
+    return g;
+  }
+  _leg(clothMat, x) {
+    const g = new THREE.Group();
+    const u = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.30, 4, 8), clothMat);
+    u.position.y = -0.22; u.castShadow = true; g.add(u);
+    const boot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.2, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.8 })
+    );
+    boot.position.y = -0.56; boot.castShadow = true; g.add(boot);
+    g.position.set(x, 0.72, 0);
+    this.object.add(g);
+    return g;
+  }
+  update(dt, playerPos, time) {
+    if (this.state === 'dead') return;
+    const distToPlayer = this.position.distanceTo(playerPos);
+    if (this.hostile) {
+      if (distToPlayer < this.viewDistance && this.alertness < 100) this.alertness += dt * 60;
+      if (this.alertness >= 100) this.state = 'hunting';
+      else if (this.alertness > 20) this.state = 'investigating';
+      if (this.state === 'hunting') {
+        const dir = new THREE.Vector3().subVectors(playerPos, this.position).setY(0);
+        const d = dir.length();
+        if (d > 2) { dir.normalize(); this.position.addScaledVector(dir, this.speed * 1.4 * dt); }
+        else {
+          this.attackCooldown -= dt;
+          if (this.attackCooldown <= 0) {
+            this.attackCooldown = 1.2;
+            this.onAttack?.(this);
+          }
+        }
+        this.object.rotation.y = Math.atan2(dir.x, dir.z);
+      } else if (this.state === 'investigating') {
+        const dir = new THREE.Vector3().subVectors(playerPos, this.position).setY(0);
+        if (dir.length() > 0.5) {
+          dir.normalize();
+          this.position.addScaledVector(dir, this.speed * 0.8 * dt);
+          this.object.rotation.y = Math.atan2(dir.x, dir.z);
+        }
+      }
+      this.alertness = Math.max(0, this.alertness - dt * 5);
+    } else {
+      if (this.patrolPoints.length > 0) {
+        const target = this.patrolPoints[this.patrolIndex];
+        const dir = new THREE.Vector3().subVectors(target, this.position).setY(0);
+        const d = dir.length();
+        if (d > 0.4) {
+          dir.normalize();
+          this.position.addScaledVector(dir, this.speed * dt);
+          this.object.rotation.y = Math.atan2(dir.x, dir.z);
+        } else {
+          this.waitTimer += dt;
+          if (this.waitTimer > 2.5) {
+            this.waitTimer = 0;
+            this.patrolIndex = (this.patrolIndex + 1) % this.patrolPoints.length;
+          }
+        }
+      }
+    }
+    this.object.position.copy(this.position);
+    const breath = Math.sin(time * 2 + this.position.x) * 0.05;
+    this.leftArm.rotation.x = breath;
+    this.rightArm.rotation.x = -breath;
+  }
+  takeDamage(amount) {
+    this.health -= amount;
+    if (this.health <= 0) {
+      this.state = 'dead';
+      this.object.rotation.z = Math.PI / 2;
+      this.object.position.y = 0.2;
+    }
+  }
+}
+
+// ============================================================
+// INTERACTION
+// ============================================================
+class InteractionSystem {
+  constructor(game) { this.game = game; this.current = null; }
+  update() {
+    const player = this.game.player;
+    const nearby = [];
+    for (const obj of this.game.world.interactables) {
+      const d = obj.position.distanceTo(player.object.position);
+      if (d < obj.radius) nearby.push({ type: 'world', data: obj, dist: d });
+    }
+    for (const npc of this.game.npcs) {
+      if (!npc.dialogue) continue;
+      const d = npc.position.distanceTo(player.object.position);
+      if (d < 3) nearby.push({ type: 'npc', data: npc, dist: d });
+    }
+    nearby.sort((a, b) => a.dist - b.dist);
+    const prompt = document.getElementById('interaction-prompt');
+    const promptMob = document.getElementById('interaction-prompt-mobile');
+    const interactBtn = document.getElementById('btn-interact');
+    if (nearby.length > 0) {
+      const nearest = nearby[0];
+      this.current = nearest;
+      let label = '';
+      if (nearest.type === 'world') {
+        label = nearest.data.handled ? '' : nearest.data.label;
+        if (!label) {
+          prompt?.classList.remove('visible');
+          promptMob?.classList.remove('visible');
+          interactBtn?.classList.remove('visible');
+          return;
+        }
+      } else {
+        label = `Falar com ${nearest.data.name}`;
+      }
+      if (prompt) { prompt.innerHTML = `<span class="key">E</span>${label}`; prompt.classList.add('visible'); }
+      if (promptMob) { promptMob.textContent = label; promptMob.classList.add('visible'); }
+      if (interactBtn) interactBtn.classList.add('visible');
+    } else {
+      this.current = null;
+      prompt?.classList.remove('visible');
+      promptMob?.classList.remove('visible');
+      interactBtn?.classList.remove('visible');
+    }
+  }
+  tryInteract() {
+    if (!this.current) return;
+    const c = this.current;
+    if (c.type === 'world') {
+      const obj = c.data;
+      if (obj.handled) return;
+      this.game.onInteract(obj);
+    } else {
+      this.game.startDialogue(c.data);
+    }
+  }
+}
+
+// ============================================================
+// DIALOGUE
+// ============================================================
+class DialogueSystem {
+  constructor(game) {
+    this.game = game;
+    this.active = false;
+    this.queue = [];
+    this.index = 0;
+    this.onFinish = null;
+  }
+  start(lines, onFinish) {
+    if (this.active) return;
+    this.active = true;
+    this.queue = lines;
+    this.index = 0;
+    this.onFinish = onFinish;
+    this.game.input.unlock();
+    this._showLine();
+  }
+  _showLine() {
+    if (this.index >= this.queue.length) { this.end(); return; }
+    const line = this.queue[this.index];
+    const sub = document.getElementById('cutscene-subtitle');
+    const overlay = document.getElementById('cutscene-overlay');
+    overlay.classList.remove('hidden');
+    let html = '';
+    if (line.speaker) html += `<span class="speaker">${line.speaker}</span>`;
+    html += line.text;
+    sub.innerHTML = html;
+    sub.classList.add('visible');
+    const dur = Math.max(2.5, line.text.length * 0.045);
+    this._timer = setTimeout(() => {
+      this.index++;
+      this._showLine();
+    }, dur * 1000);
+  }
+  advance() {
+    if (!this.active) return;
+    clearTimeout(this._timer);
+    this.index++;
+    this._showLine();
+  }
+  end() {
+    this.active = false;
+    document.getElementById('cutscene-subtitle').classList.remove('visible');
+    document.getElementById('cutscene-overlay').classList.add('hidden');
+    const cb = this.onFinish;
+    this.onFinish = null;
+    if (cb) cb();
+  }
+  skip() {
+    if (!this.active) return;
+    clearTimeout(this._timer);
+    this.end();
+  }
+}
+
+// ============================================================
+// CUTSCENE
+// ============================================================
+class CutsceneSystem {
+  constructor(game) { this.game = game; this.active = false; }
+  async play(shotList) {
+    if (this.active) return;
+    this.active = true;
+    this.game.setCutsceneMode(true);
+    for (const shot of shotList) {
+      if (shot.camera) {
+        const pos = new THREE.Vector3(...shot.camera.pos);
+        const look = new THREE.Vector3(...shot.camera.look);
+        await this._lerpCamera(pos, look, shot.camera.duration || 2);
+      }
+      if (shot.dialogue) await this._playDialogue(shot.dialogue);
+      if (shot.wait) await this._wait(shot.wait);
+      if (shot.action) shot.action();
+    }
+    this.active = false;
+    this.game.setCutsceneMode(false);
+  }
+  _lerpCamera(targetPos, targetLook, duration) {
+    return new Promise(resolve => {
+      const cam = this.game.camera.camera;
+      const startPos = cam.position.clone();
+      const startLook = this.game.camera._targetPos.clone();
+      const startTime = performance.now();
+      const dur = duration * 1000;
+      const anim = () => {
+        const t = Math.min(1, (performance.now() - startTime) / dur);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        cam.position.lerpVectors(startPos, targetPos, ease);
+        const look = new THREE.Vector3().lerpVectors(startLook, targetLook, ease);
+        cam.lookAt(look);
+        if (t < 1) requestAnimationFrame(anim);
+        else resolve();
+      };
+      anim();
+    });
+  }
+  _playDialogue(lines) { return new Promise(resolve => { this.game.dialogue.start(lines, resolve); }); }
+  _wait(seconds) { return new Promise(resolve => setTimeout(resolve, seconds * 1000)); }
+}
+
+// ============================================================
+// MISSIONS
+// ============================================================
+const MISSIONS = {
+  m1: {
+    title: 'A Transmissão',
+    objectives: [
+      { text: 'Conheça a Estação 12. Fale com os moradores.' },
+      { text: 'Investigue o rádio comunitário.' },
+      { text: 'Prepare a mochila e deixe a comunidade.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: A Transmissão'); },
+    onComplete(game) { game.toast('Missão concluída: A Transmissão'); game.missionSystem.start('m2'); }
+  },
+  m2: {
+    title: 'Uma Cidade sem Voz',
+    objectives: [
+      { text: 'Entre em Santa Aurora.' },
+      { text: 'Explore o hospital e encontre uma gravação.' },
+      { text: 'Descubra a primeira referência à Vértice.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: Uma Cidade sem Voz'); },
+    onComplete(game) { game.toast('Missão concluída: Uma Cidade sem Voz'); game.missionSystem.start('m3'); }
+  },
+  m3: {
+    title: 'Os Sobreviventes',
+    objectives: [
+      { text: 'Encontre Davi no acampamento.' },
+      { text: 'Converse com os sobreviventes.' },
+      { text: 'Decida como agir no conflito.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: Os Sobreviventes'); },
+    onComplete(game) { game.toast('Missão concluída: Os Sobreviventes'); game.missionSystem.start('m4'); }
+  },
+  m4: {
+    title: 'Estrada da Serra',
+    objectives: [
+      { text: 'Atravesse a região montanhosa.' },
+      { text: 'Investigue o veículo abandonado.' },
+      { text: 'Encontre a estação de comunicação.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: Estrada da Serra'); },
+    onComplete(game) { game.toast('Missão concluída: Estrada da Serra'); game.missionSystem.start('m5'); }
+  },
+  m5: {
+    title: 'Abaixo da Superfície',
+    objectives: [
+      { text: 'Entre no complexo ferroviário.' },
+      { text: 'Encontre uma fonte de energia.' },
+      { text: 'Recupere os arquivos.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: Abaixo da Superfície'); },
+    onComplete(game) { game.toast('Missão concluída: Abaixo da Superfície'); game.missionSystem.start('m6'); }
+  },
+  m6: {
+    title: 'O Vale das Cinzas',
+    objectives: [
+      { text: 'Explore a floresta.' },
+      { text: 'Encontre o acampamento.' },
+      { text: 'Converse com Lívia.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: O Vale das Cinzas'); },
+    onComplete(game) { game.toast('Missão concluída: O Vale das Cinzas'); game.missionSystem.start('m7'); }
+  },
+  m7: {
+    title: 'A Instalação',
+    objectives: [
+      { text: 'Entre na instalação secundária da Vértice.' },
+      { text: 'Evite as patrulhas.' },
+      { text: 'Recupere o arquivo principal.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: A Instalação'); },
+    onComplete(game) { game.toast('Missão concluída: A Instalação'); game.missionSystem.start('m8'); }
+  },
+  m8: {
+    title: 'ECLIPSE',
+    objectives: [
+      { text: 'Acesse os sistemas internos.' },
+      { text: 'Investigue os laboratórios.' },
+      { text: 'Encontre informações sobre Sofia.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: ECLIPSE'); },
+    onComplete(game) { game.toast('Missão concluída: ECLIPSE'); game.missionSystem.start('m9'); }
+  },
+  m9: {
+    title: 'O Que Restou',
+    objectives: [
+      { text: 'Encontre Marcos Vilar no centro de controle.' },
+      { text: 'Descubra a localização de Sofia.' },
+      { text: 'Decida o que fazer com as informações.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: O Que Restou'); },
+    onComplete(game) { game.toast('Missão concluída: O Que Restou'); game.missionSystem.start('m10'); }
+  },
+  m10: {
+    title: 'Entre Cinzas',
+    objectives: [
+      { text: 'Chegue ao núcleo do complexo.' },
+      { text: 'Encontre Sofia.' },
+      { text: 'Tome a decisão final.' }
+    ],
+    onStart(game) { game.toast('Missão iniciada: Entre Cinzas'); },
+    onComplete(game) { game.toast('Missão concluída: Entre Cinzas'); game.showEnding(); }
+  }
+};
+
+class MissionSystem {
+  constructor(game) {
+    this.game = game;
+    this.current = null;
+    this.completed = new Set();
+    this.flags = {};
+    this.defs = MISSIONS;
+  }
+  start(missionId) {
+    const def = MISSIONS[missionId];
+    if (!def) return;
+    this.current = { id: missionId, def, objectiveIndex: 0 };
+    this._updateObjectiveUI();
+    def.onStart?.(this.game);
+  }
+  // Idempotente: só avança se o índice passado == objetivo atual.
+  // Ignora chamadas para objetivos já concluídos (índice < atual),
+  // evitando erros por chamadas duplicadas.
+  completeObjective(index) {
+    if (!this.current) return;
+    if (index < this.current.objectiveIndex) return;
+    if (index > this.current.objectiveIndex) return;
+    this.current.objectiveIndex++;
+    if (this.current.objectiveIndex >= this.current.def.objectives.length) {
+      this.complete();
+    } else {
+      this._updateObjectiveUI();
+      const obj = this.current.def.objectives[this.current.objectiveIndex];
+      obj.onStart?.(this.game);
+    }
+  }
+  complete() {
+    if (!this.current) return;
+    const def = this.current.def;
+    this.completed.add(this.current.id);
+    def.onComplete?.(this.game);
+    this.current = null;
+    document.getElementById('objective-text').textContent = '(Missão concluída)';
+    this.game.saveGame();
+  }
+  _updateObjectiveUI() {
+    if (!this.current) return;
+    const obj = this.current.def.objectives[this.current.objectiveIndex];
+    document.getElementById('objective-title').textContent = this.current.def.title.toUpperCase();
+    document.getElementById('objective-text').textContent = obj.text;
+  }
+  setFlag(key, val) { this.flags[key] = val; }
+  getFlag(key) { return this.flags[key]; }
+}
+
+// ============================================================
+// SAVE
+// ============================================================
+class SaveSystem {
+  constructor(game) { this.game = game; this.key = 'entre-cinzas-save-v1'; }
+  save() {
+    try {
+      const data = {
+        version: 1, timestamp: Date.now(),
+        mission: this.game.missionSystem.current?.id || null,
+        objectiveIndex: this.game.missionSystem.current?.objectiveIndex || 0,
+        completed: [...this.game.missionSystem.completed],
+        flags: this.game.missionSystem.flags,
+        inventory: this.game.inventory.items,
+        survival: {
+          health: this.game.survival.health, hunger: this.game.survival.hunger,
+          thirst: this.game.survival.thirst, energy: this.game.survival.energy,
+          temperature: this.game.survival.temperature
+        },
+        player: {
+          x: this.game.player.object.position.x,
+          y: this.game.player.object.position.y,
+          z: this.game.player.object.position.z
+        },
+        timeOfDay: this.game.environment.timeOfDay,
+        weather: this.game.environment.weather,
+        settings: this.game.settings
+      };
+      localStorage.setItem(this.key, JSON.stringify(data));
+      this.game.toast('Jogo salvo');
+      return true;
+    } catch (e) {
+      console.error('Save failed', e);
+      this.game.toast('Erro ao salvar (Safari privado?)');
+      return false;
+    }
+  }
+  hasSave() { try { return !!localStorage.getItem(this.key); } catch (e) { return false; } }
+  load() {
+    try {
+      const raw = localStorage.getItem(this.key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  apply(data) {
+    if (!data) return false;
+    this.game.inventory.items = data.inventory || {};
+    Object.assign(this.game.survival, data.survival || {});
+    this.game.player.object.position.set(data.player.x, data.player.y, data.player.z);
+    this.game.environment.setTime(data.timeOfDay ?? 10);
+    this.game.environment.setWeather(data.weather || 'clear');
+    this.game.missionSystem.completed = new Set(data.completed || []);
+    this.game.missionSystem.flags = data.flags || {};
+    if (data.mission) {
+      this.game.missionSystem.start(data.mission);
+      if (this.game.missionSystem.current) {
+        this.game.missionSystem.current.objectiveIndex = data.objectiveIndex || 0;
+        this.game.missionSystem._updateObjectiveUI();
+      }
+    }
+    return true;
+  }
+}
+
+// ============================================================
+// UI
+// ============================================================
+class UISystem {
+  constructor(game) { this.game = game; this._bind(); }
+  _bind() {
+    document.getElementById('btn-newgame').onclick = () => this.game.startNewGame();
+    document.getElementById('btn-continue').onclick = () => this.game.continueGame();
+    document.getElementById('btn-load').onclick = () => this.game.loadGame();
+    document.getElementById('btn-settings').onclick = () => this.openPanel('settings-panel');
+    document.getElementById('btn-credits').onclick = () => this.showCredits();
+    document.getElementById('btn-resume').onclick = () => this.game.togglePause();
+    document.getElementById('btn-inventory').onclick = () => this.openPanel('inventory-panel');
+    document.getElementById('btn-diary').onclick = () => this.openPanel('diary-panel');
+    document.getElementById('btn-map').onclick = () => this.openPanel('map-panel');
+    document.getElementById('btn-settings-pause').onclick = () => this.openPanel('settings-panel');
+    document.getElementById('btn-save').onclick = () => { this.game.saveGame(); };
+    document.getElementById('btn-mainmenu').onclick = () => this.game.returnToMainMenu();
+    document.querySelectorAll('.close-panel').forEach(btn => {
+      btn.onclick = () => { document.getElementById(btn.dataset.close).classList.add('hidden'); };
+    });
+    document.querySelectorAll('.inventory-tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.inventory-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.renderInventory(btn.dataset.tab);
+      };
+    });
+    document.querySelectorAll('.diary-tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.diary-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.renderDiary(btn.dataset.tab);
+      };
+    });
+    document.getElementById('set-quality').onchange = e => this.game.setQuality(e.target.value);
+    document.getElementById('set-sens').oninput = e => {
+      const base = this.game._baseSens || 0.0022;
+      this.game.camController.sensitivity = parseFloat(e.target.value) * base;
+    };
+    document.getElementById('set-music').oninput = e => { this.game.settings.music = parseFloat(e.target.value); this.game.audio?.setVolume('music', this.game.settings.music); };
+    document.getElementById('set-sfx').oninput = e => { this.game.settings.sfx = parseFloat(e.target.value); this.game.audio?.setVolume('sfx', this.game.settings.sfx); };
+    document.getElementById('set-amb').oninput = e => { this.game.settings.amb = parseFloat(e.target.value); this.game.audio?.setVolume('amb', this.game.settings.amb); };
+    document.getElementById('set-subs').onchange = e => { this.game.settings.subtitles = e.target.checked; };
+    document.getElementById('set-skipcs').onchange = e => { this.game.settings.skipCutscene = e.target.checked; };
+    document.getElementById('btn-respawn').onclick = () => this.game.respawn();
+    document.getElementById('btn-skip-cutscene').onclick = () => this.game.dialogue.skip();
+  }
+  openPanel(id) {
+    ['inventory-panel', 'diary-panel', 'map-panel', 'settings-panel'].forEach(p => {
+      document.getElementById(p).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    this.game.input.unlock();
+    if (id === 'inventory-panel') this.renderInventory('all');
+    if (id === 'diary-panel') this.renderDiary('missions');
+    if (id === 'map-panel') this.renderMap();
+  }
+  renderInventory(filter = 'all') {
+    const grid = document.getElementById('inventory-grid');
+    const items = this.game.inventory.list().filter(i => filter === 'all' || i.category === filter);
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#8a8377;padding:30px;">Nenhum item.</div>';
+    } else {
+      for (const item of items) {
+        const div = document.createElement('div');
+        div.className = 'inv-item';
+        div.innerHTML = `<span class="qty">${item.qty}</span><span class="icon">${item.icon}</span><span class="name">${item.name}</span>`;
+        div.title = item.desc;
+        div.onclick = () => {
+          if (item.usable) {
+            if (this.game.inventory.use(item.id, this.game.survival)) {
+              this.game.toast(`Usou: ${item.name}`);
+              this.renderInventory(filter);
+            }
+          } else {
+            this.game.toast(item.desc);
+          }
+        };
+        grid.appendChild(div);
+      }
+    }
+    document.getElementById('inv-capacity').textContent = `${this.game.inventory.count()}/${this.game.inventory.capacity}`;
+  }
+  renderDiary(tab) {
+    const content = document.getElementById('diary-content');
+    content.innerHTML = '';
+    if (tab === 'missions') {
+      const completed = [...this.game.missionSystem.completed];
+      const allIds = Object.keys(this.game.missionSystem.defs);
+      for (const id of allIds) {
+        const m = this.game.missionSystem.defs[id];
+        const done = completed.includes(id);
+        const div = document.createElement('div');
+        div.className = 'entry' + (done ? ' done' : '');
+        div.innerHTML = `<h4>${m.title}</h4><p>${done ? 'Concluída.' : (this.game.missionSystem.current?.id === id ? 'Em andamento.' : 'Não iniciada.')}</p>`;
+        content.appendChild(div);
+      }
+    } else if (tab === 'notes') {
+      content.innerHTML = '<div class="entry"><h4>Diário</h4><p>As notas encontradas durante a jornada aparecerão aqui conforme você explora o mundo.</p></div>';
+    } else if (tab === 'chars') {
+      const chars = ['Caio Valença', 'Marina Valença', 'Sofia Valença', 'Davi Moura', 'Lívia Andrade', 'Marcos Vilar'];
+      const descs = {
+        'Caio Valença': '29 anos. Ex-trabalhador de infraestrutura de emergência. Procura sua esposa e filha desaparecidas desde A Queda.',
+        'Marina Valença': '31 anos. Pesquisadora de sistemas de comunicação. Participou do projeto ECLIPSE.',
+        'Sofia Valença': '12 anos. Filha de Caio e Marina. Desapareceu durante a evacuação.',
+        'Davi Moura': '34 anos. Sobrevivente com humor discreto e profundo conhecimento de sobrevivência.',
+        'Lívia Andrade': '32 anos. Ex-integrante da Vértice. Cautelosa, inteligente, desconfiada.',
+        'Marcos Vilar': '48 anos. Líder de uma divisão da Vértice. Acredita que controlar informações evita novas catástrofes.'
+      };
+      for (const c of chars) {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `<h4>${c}</h4><p>${descs[c] || ''}</p>`;
+        content.appendChild(div);
+      }
+    } else if (tab === 'decisions') {
+      const flags = this.game.missionSystem.flags;
+      if (Object.keys(flags).length === 0) {
+        content.innerHTML = '<div class="entry"><p>Nenhuma decisão registrada.</p></div>';
+      } else {
+        for (const [k, v] of Object.entries(flags)) {
+          const div = document.createElement('div');
+          div.className = 'entry';
+          div.innerHTML = `<h4>${k}</h4><p>${v}</p>`;
+          content.appendChild(div);
+        }
+      }
+    }
+  }
+  renderMap() {
+    const canvas = document.getElementById('map-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d0b09';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#c9a24b';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= canvas.width; i += 50) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
+    for (let i = 0; i <= canvas.height; i += 50) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke(); }
+    ctx.fillStyle = '#7a6a4a';
+    ctx.beginPath();
+    ctx.arc(400, 300, 60, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c9a24b';
+    ctx.font = 'bold 16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('ESTAÇÃO 12', 400, 300);
+    const p = this.game.player.object.position;
+    ctx.fillStyle = '#ffdd55';
+    ctx.beginPath();
+    ctx.arc(400 + p.x * 1.2, 300 + p.z * 1.2, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8a8377';
+    ctx.font = '11px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText('● Você está aqui', 20, canvas.height - 20);
+    ctx.fillText('● Estação 12', 20, canvas.height - 40);
+  }
+  showCredits() {
+    const toast = (msg) => this.game.toast(msg, 5000);
+    toast('ENTRE CINZAS — O Mundo Não Esquece');
+    setTimeout(() => toast('Three.js · Web Audio API · 100% gratuito'), 1500);
+    setTimeout(() => toast('História original. Personagens fictícios.'), 3000);
+  }
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+class AudioSystem {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.ambGain = null;
+    this.volumes = { music: 0.5, sfx: 0.7, amb: 0.6 };
+    this.musicNodes = [];
+    this.ambientNodes = [];
+  }
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.8;
+      this.masterGain.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = this.volumes.music;
+      this.musicGain.connect(this.masterGain);
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = this.volumes.sfx;
+      this.sfxGain.connect(this.masterGain);
+      this.ambGain = this.ctx.createGain();
+      this.ambGain.gain.value = this.volumes.amb;
+      this.ambGain.connect(this.masterGain);
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) { console.warn('Audio not available', e); }
+  }
+  setVolume(ch, v) {
+    this.volumes[ch] = v;
+    if (!this.ctx) return;
+    if (ch === 'music') this.musicGain.gain.value = v;
+    if (ch === 'sfx') this.sfxGain.gain.value = v;
+    if (ch === 'amb') this.ambGain.gain.value = v;
+  }
+  playFootstep(surface = 'dirt', volume = 0.15) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const dur = 0.12;
+    const bufSize = Math.floor(this.ctx.sampleRate * dur);
+    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    const freqs = { dirt: 250, concrete: 400, metal: 1200, wood: 500, water: 800 };
+    filter.frequency.value = freqs[surface] || 300;
+    filter.Q.value = 1.5;
+    const g = this.ctx.createGain();
+    g.gain.value = volume;
+    src.connect(filter).connect(g).connect(this.sfxGain);
+    src.start(t);
+  }
+  playClick() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 800;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    osc.connect(g).connect(this.sfxGain);
+    osc.start(t);
+    osc.stop(t + 0.06);
+  }
+  playPickup() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [600, 900].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = f;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t + i * 0.06);
+      g.gain.linearRampToValueAtTime(0.15, t + i * 0.06 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.15);
+      osc.connect(g).connect(this.sfxGain);
+      osc.start(t + i * 0.06);
+      osc.stop(t + i * 0.06 + 0.2);
+    });
+  }
+  playHit() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const buffer = this.ctx.createBuffer(1, 2205, 44100);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < 2205; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / 2205, 2);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 600;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.4;
+    src.connect(filter).connect(g).connect(this.sfxGain);
+    src.start(t);
+  }
+  startAmbientMusic(mode = 'menu') {
+    if (!this.ctx) return;
+    this.stopAmbientMusic();
+    const t = this.ctx.currentTime;
+    const notes = mode === 'menu' ? [55, 82.5, 110, 164.81] : [65.41, 98, 130.81, 196];
+    for (const freq of notes) {
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.gain.linearRampToValueAtTime(0.05, t + 3);
+      const lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 0.1 + Math.random() * 0.15;
+      const lfoGain = this.ctx.createGain();
+      lfoGain.gain.value = 0.03;
+      lfo.connect(lfoGain).connect(g.gain);
+      osc.connect(g).connect(this.musicGain);
+      osc.start(t);
+      lfo.start(t);
+      this.musicNodes.push({ osc, g, lfo });
+    }
+  }
+  stopAmbientMusic() {
+    for (const n of this.musicNodes) { try { n.osc.stop(); n.lfo.stop(); } catch (e) {} }
+    this.musicNodes = [];
+  }
+  stopAmbient() {
+    for (const n of this.ambientNodes) { try { n.src.stop(); } catch (e) {} }
+    this.ambientNodes = [];
+  }
+}
+
+// ============================================================
+// COMBAT
+// ============================================================
+class CombatSystem {
+  constructor(game) {
+    this.game = game;
+    this.attackCooldown = 0;
+    this.attackDuration = 0;
+    this.combo = 0;
+    this.comboTimer = 0;
+  }
+  update(dt) {
+    this.attackCooldown = Math.max(0, this.attackCooldown - dt);
+    this.comboTimer = Math.max(0, this.comboTimer - dt);
+    if (this.comboTimer === 0) this.combo = 0;
+    if (this.attackDuration > 0) {
+      this.attackDuration -= dt;
+      const p = this.game.player;
+      p.rightArm.rotation.x = Math.sin((1 - this.attackDuration / 0.35) * Math.PI) * -1.5;
+    }
+  }
+  tryAttack() {
+    if (this.attackCooldown > 0) return;
+    this.attackCooldown = 0.5;
+    this.attackDuration = 0.35;
+    this.combo = (this.combo + 1) % 3;
+    this.comboTimer = 1.5;
+    const player = this.game.player;
+    const forward = new THREE.Vector3(Math.sin(player.object.rotation.y), 0, Math.cos(player.object.rotation.y));
+    const attackPos = player.object.position.clone().addScaledVector(forward, 1.5);
+    let hit = false;
+    for (const npc of this.game.npcs) {
+      if (!npc.hostile || npc.state === 'dead') continue;
+      const dist = npc.position.distanceTo(attackPos);
+      if (dist < 1.8) {
+        const dmg = 15 + this.combo * 5;
+        npc.takeDamage(dmg);
+        this.game.audio.playHit();
+        hit = true;
+        if (npc.state === 'dead') this.game.toast(`${npc.name} caiu`);
+      }
+    }
+    if (!hit) this.game.audio.playClick();
+  }
+}
+
+// ============================================================
+// GAME
+// ============================================================
+class Game {
+  constructor() {
+    this.settings = { music: 0.5, sfx: 0.7, amb: 0.6, subtitles: true, skipCutscene: true, quality: 'medium' };
+    this.paused = false;
+    this.inGame = false;
+    this.inCutscene = false;
+    this.started = false;
+    this.lastTime = performance.now();
+    this.time = 0;
+    this.footstepTimer = 0;
+    this.isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                    (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+  }
+  async start() {
+    // Inicia detecção de orientação ANTES de qualquer outra coisa,
+    // mas ela NUNCA bloqueia o boot — só alterna a visibilidade do aviso.
+    OrientationManager.init();
+
+    this.renderer = new Renderer(document.getElementById('game-canvas'));
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 500);
+    this.camera.position.set(0, 3, 10);
+    if (this.isMobile) {
+      this.settings.quality = 'medium';
+      const q = document.getElementById('set-quality');
+      if (q) q.value = 'medium';
+    }
+    this.renderer.setQuality(this.settings.quality);
+    await this._fakeLoading();
+    this.input = new Input(document.getElementById('game-canvas'));
+    this.input.onEscape = () => this._onEscape();
+    const baseSens = this.isMobile ? 0.004 : 0.0022;
+    this._baseSens = baseSens;
+    this.environment = new Environment(this.scene);
+    this.weather = new Weather(this.scene);
+    this.world = new World(this.scene);
+    this.player = new Player(this.scene);
+    this.player.object.position.copy(this.world.getSpawnPoint());
+    this.camController = new ThirdPersonCamera(this.camera, this.player.object);
+    this.camController.sensitivity = baseSens;
+    this.camController.setColliders(this.world.colliders);
+    this.survival = new Survival();
+    this.inventory = new Inventory();
+    this.missionSystem = new MissionSystem(this);
+    this.interaction = new InteractionSystem(this);
+    this.dialogue = new DialogueSystem(this);
+    this.cutscene = new CutsceneSystem(this);
+    this.saveSystem = new SaveSystem(this);
+    this.audio = new AudioSystem();
+    this.combat = new CombatSystem(this);
+    this.npcs = [];
+    this._spawnStationNPCs();
+    this.ui = new UISystem(this);
+    this._bindMobileUI();
+    document.getElementById('loading').classList.add('hidden');
+    this.started = true;
+    requestAnimationFrame((t) => this._loop(t));
+    if (this.saveSystem.hasSave()) {
+      document.getElementById('btn-continue').style.display = '';
+    } else {
+      document.getElementById('btn-continue').style.display = 'none';
+    }
+    // Checagem final de orientação (após tudo montado)
+    OrientationManager.check();
+  }
+  _bindMobileUI() {
+    const pauseBtn = document.getElementById('btn-pause-mob');
+    const invBtn = document.getElementById('btn-inventory-mob');
+    const mapBtn = document.getElementById('btn-map-mob');
+    if (pauseBtn) pauseBtn.onclick = () => this.togglePause();
+    if (invBtn) invBtn.onclick = () => this.ui.openPanel('inventory-panel');
+    if (mapBtn) mapBtn.onclick = () => this.ui.openPanel('map-panel');
+    const fsBtn = document.getElementById('btn-fullscreen');
+    if (fsBtn) {
+      fsBtn.onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+    }
+  }
+  _fakeLoading() {
+    return new Promise(resolve => {
+      const fill = document.getElementById('loading-fill');
+      const text = document.getElementById('loading-text');
+      const steps = ['Carregando texturas...', 'Gerando mundo...', 'Iluminando cenas...', 'Preparando personagens...', 'Pronto.'];
+      let i = 0;
+      const iv = setInterval(() => {
+        const pct = Math.min(100, (i + 1) / steps.length * 100);
+        fill.style.width = pct + '%';
+        text.textContent = steps[i];
+        i++;
+        if (i >= steps.length) { clearInterval(iv); setTimeout(resolve, 400); }
+      }, 250);
+    });
+  }
+  _spawnStationNPCs() {
+    const npcs = [
+      { name: 'Dona Rosa', color: 0x6a4a3a, pos: [-6, 0, 6], dialogue: [
+        { speaker: 'Dona Rosa', text: 'Caio! Você está aí. A tempestade vem forte hoje.' },
+        { speaker: 'Caio', text: 'Eu sei. O rádio está captando algo estranho.' },
+        { speaker: 'Dona Rosa', text: 'Você não dorme desde... desde A Queda, não é?' },
+        { speaker: 'Caio', text: 'Não consigo. Enquanto não souber o que houve com elas.' }
+      ]},
+      { name: 'João', color: 0x4a5a3a, pos: [8, 0, 4], dialogue: [
+        { speaker: 'João', text: 'Cuidado com o gerador. Está fazendo um barulho estranho.' },
+        { speaker: 'Caio', text: 'Você ouviu algo no rádio essa noite?' },
+        { speaker: 'João', text: 'Só estática. Mas... teve uma voz. Eu juro.' }
+      ]},
+      { name: 'Criança', color: 0x5a4a5a, pos: [-4, 0, -2], dialogue: [
+        { speaker: 'Menino', text: 'Você vai embora, tio Caio?' },
+        { speaker: 'Caio', text: 'Talvez. Se o rádio falar a verdade.' }
+      ]}
+    ];
+    for (const def of npcs) {
+      const npc = new NPC(this.scene, {
+        name: def.name, color: def.color,
+        position: new THREE.Vector3(...def.pos),
+        dialogue: def.dialogue,
+        patrolPoints: [
+          new THREE.Vector3(def.pos[0] - 2, 0, def.pos[2]),
+          new THREE.Vector3(def.pos[0] + 2, 0, def.pos[2] + 1)
+        ]
+      });
+      this.npcs.push(npc);
+    }
+  }
+  startNewGame() {
+    try { this.audio.init(); this.audio.startAmbientMusic('exploration'); } catch (e) {}
+    document.getElementById('main-menu').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    if (this.isMobile) document.getElementById('mobile-controls').classList.remove('hidden');
+    this.inGame = true;
+    this.paused = false;
+    this.inventory.add('water', 2);
+    this.inventory.add('cannedFood', 2);
+    this.inventory.add('bandage', 1);
+    this.inventory.add('flashlight', 1);
+    this.missionSystem.start('m1');
+    this.toast('Bem-vindo à Estação 12');
+    this.player.object.position.set(0, 0, 14);
+    this.player.object.rotation.y = Math.PI;
+    this.camController.yaw = Math.PI;
+    this.environment.setWeather('storm');
+    this.environment.setTime(19);
+  }
+  continueGame() {
+    const data = this.saveSystem.load();
+    if (!data) { this.toast('Nenhum save encontrado'); return; }
+    this.startNewGame();
+    this.saveSystem.apply(data);
+    this.toast('Jogo carregado');
+  }
+  loadGame() { this.continueGame(); }
+  saveGame() { this.saveSystem.save(); }
+  returnToMainMenu() {
+    this.inGame = false;
+    this.paused = true;
+    this.input.unlock();
+    document.getElementById('pause-menu').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('mobile-controls').classList.add('hidden');
+    document.getElementById('main-menu').classList.remove('hidden');
+    try { this.audio.startAmbientMusic('menu'); } catch (e) {}
+  }
+  _onEscape() {
+    if (!this.inGame) return;
+    if (this.inCutscene) return;
+    const openPanels = ['inventory-panel', 'diary-panel', 'map-panel', 'settings-panel']
+      .filter(id => !document.getElementById(id).classList.contains('hidden'));
+    if (openPanels.length > 0) {
+      openPanels.forEach(id => document.getElementById(id).classList.add('hidden'));
+      return;
+    }
+    this.togglePause();
+  }
+  togglePause() {
+    if (!this.inGame) return;
+    this.paused = !this.paused;
+    const pm = document.getElementById('pause-menu');
+    if (this.paused) {
+      pm.classList.remove('hidden');
+      this.input.unlock();
+    } else {
+      pm.classList.add('hidden');
+      this.input.locked = true;
+    }
+  }
+  setCutsceneMode(on) {
+    this.inCutscene = on;
+    if (on) this.input.unlock();
+  }
+  setQuality(q) { this.settings.quality = q; this.renderer.setQuality(q); }
+  toast(msg, dur = 2800) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => {
+      t.classList.add('out');
+      setTimeout(() => t.remove(), 300);
+    }, dur);
+  }
+  onInteract(obj) {
+    // RÁDIO — objetivo 1 da missão 1
+    if (obj.id === 'radio-community') {
+      if (obj.handled) return;
+      obj.handled = true;
+      this.audio.playClick();
+      this._playRadioCutscene();
+      return;
+    }
+    // SAÍDA — objetivo 2 da missão 1
+    if (obj.id === 'exit-station') {
+      if (obj.handled) return;
+      obj.handled = true;
+      this.audio.playPickup();
+      // Conclui missão 1 explicitamente
+      if (this.missionSystem.current?.id === 'm1') {
+        // Garante progressão mesmo se algum objetivo anterior tiver sido pulado
+        while (this.missionSystem.current &&
+               this.missionSystem.current.id === 'm1' &&
+               this.missionSystem.current.objectiveIndex < 2) {
+          this.missionSystem.completeObjective(this.missionSystem.current.objectiveIndex);
+        }
+        if (this.missionSystem.current?.id === 'm1') {
+          this.missionSystem.completeObjective(2);
+        }
+      }
+      this.toast('Você deixou a Estação 12.');
+      return;
+    }
+  }
+  async _playRadioCutscene() {
+    const lines = [
+      { speaker: 'Rádio', text: '...zzzzt... Caio? Se você estiver ouvindo, precisa me encontrar.' },
+      { speaker: 'Caio', text: '...Marina?' },
+      { speaker: 'Rádio', text: 'Não confie na Vértice. Eles estão procurando a menina. Ela sabe o que aconteceu.' },
+      { speaker: 'Caio', text: 'Três horas. A transmissão é de três horas atrás.' },
+      { speaker: 'Caio', text: 'Ela pode estar viva. Sofia pode estar viva.' }
+    ];
+    const radioObj = this.world.interactables.find(o => o.id === 'radio-community');
+    const cpos = new THREE.Vector3(-1.5, 1.8, 0);
+    const clook = radioObj.position.clone();
+    this.cutscene.play([
+      { camera: { pos: [cpos.x, cpos.y, cpos.z], look: [clook.x, clook.y, clook.z], duration: 1.8 } },
+      { dialogue: lines },
+      { wait: 0.6 }
+    ]).then(() => {
+      // Avança para o objetivo 2 (sair)
+      if (this.missionSystem.current?.id === 'm1') {
+        // Garante que o objetivo atual seja pelo menos 1
+        while (this.missionSystem.current.objectiveIndex < 1) {
+          this.missionSystem.completeObjective(this.missionSystem.current.objectiveIndex);
+        }
+        this.missionSystem.completeObjective(1);
+      }
+      this.toast('Objetivo atualizado: prepare a mochila');
+      this.inventory.add('medkit', 1);
+      this.inventory.add('bread', 2);
+      // Adiciona o portão de saída se ainda não existir
+      if (!this.world.interactables.find(o => o.id === 'exit-station')) {
+        this.world.interactables.push({
+          id: 'exit-station',
+          position: new THREE.Vector3(0, 1.5, -31),
+          radius: 4.5,
+          label: 'Partir da Estação 12',
+          key: 'E',
+          handled: false
+        });
+      }
+    });
+  }
+  startDialogue(npc) {
+    if (this.dialogue.active) return;
+    this.dialogue.start(npc.dialogue, () => {
+      this.toast(`Conversou com ${npc.name}`);
+      // Objetivo 0 da missão 1: conversar com moradores
+      if (this.missionSystem.current?.id === 'm1' &&
+          this.missionSystem.current.objectiveIndex === 0) {
+        this.missionSystem.completeObjective(0);
+      }
+    });
+  }
+  respawn() {
+    document.getElementById('death-screen').classList.add('hidden');
+    this.survival.health = 60;
+    this.survival.hunger = 60;
+    this.survival.thirst = 60;
+    this.survival.energy = 60;
+    this.player.object.position.set(0, 0, 12);
+    this.toast('Você acorda... ainda está vivo.');
+  }
+  showEnding() {
+    const flag = this.missionSystem.getFlag('finalChoice') || 'truth';
+    let ending;
+    if (flag === 'reveal') ending = 'FINAL A — UM NOVO AMANHECER';
+    else if (flag === 'destroy') ending = 'FINAL B — O PREÇO DA VERDADE';
+    else ending = 'FINAL C — AS CINZAS DO SILÊNCIO';
+    this.toast('FIM: ' + ending, 8000);
+    const overlay = document.getElementById('cutscene-overlay');
+    overlay.classList.remove('hidden');
+    const sub = document.getElementById('cutscene-subtitle');
+    sub.innerHTML = `<span class="speaker">FIM</span>${ending}<br><br>Obrigado por jogar ENTRE CINZAS.`;
+    sub.classList.add('visible');
+  }
+  _loop(now) {
+    requestAnimationFrame((t) => this._loop(t));
+    if (!this.started) return;
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.time += dt;
+    if (this.inGame && !this.paused && !this.inCutscene && !this.dialogue.active) {
+      const m = this.input.consumeMouseDelta();
+      if (this.input.locked || this.isMobile) this.camController.handleMouse(m.dx, m.dy);
+      this.player.update(dt, this.input, this.camController);
+      this.player.applyCollision(this.world.colliders);
+      this.camController.update(dt);
+      this.environment.update(dt);
+      this.weather.update(dt, this.camera);
+      this.survival.update(dt, this.player.isSprinting, this.player.speed < 0.1);
+      const targetTemp = 22 - (this.weather.type === 'storm' ? 8 : 0) - (this.weather.type === 'rain' ? 4 : 0);
+      this.survival.temperature += (targetTemp - this.survival.temperature) * dt * 0.5;
+      this._updateHUD();
+      this.interaction.update();
+      if (this.input.consumeInteract()) this.interaction.tryInteract();
+      if (this.input.consumeAttack()) this.combat.tryAttack();
+      this.combat.update(dt);
+      for (const npc of this.npcs) npc.update(dt, this.player.object.position, this.time);
+      this.world.updateCampfire(this.time);
+      if (this.player.speed > 0.5) {
+        this.footstepTimer -= dt;
+        if (this.footstepTimer <= 0) {
+          const interval = this.player.isSprinting ? 0.28 : 0.45;
+          this.footstepTimer = interval;
+          try { this.audio.playFootstep('dirt', this.player.isSprinting ? 0.18 : 0.12); } catch (e) {}
+        }
+      }
+      if (this.survival.isDead() && document.getElementById('death-screen').classList.contains('hidden')) {
+        document.getElementById('death-screen').classList.remove('hidden');
+        this.input.unlock();
+      }
+      this.renderer.updateShadows();
+    }
+    this.renderer.renderer.render(this.scene, this.camera);
+  }
+  _updateHUD() {
+    const s = this.survival;
+    document.getElementById('bar-health').style.width = `${s.health}%`;
+    document.getElementById('bar-hunger').style.width = `${s.hunger}%`;
+    document.getElementById('bar-thirst').style.width = `${s.thirst}%`;
+    document.getElementById('bar-energy').style.width = `${s.energy}%`;
+    const tempPct = Math.min(100, Math.max(0, (s.temperature + 10) / 60 * 100));
+    document.getElementById('bar-temp').style.width = `${tempPct}%`;
+  }
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+const game = new Game();
+window.__GAME__ = game;
+game.start().catch(err => {
+  console.error('Falha ao iniciar:', err);
+  const t = document.getElementById('loading-text');
+  if (t) {
+    t.textContent = 'Erro: ' + (err.message || err);
+    t.style.color = '#d43d3d';
+  }
+});
+</script>
+</body>
+</html>
