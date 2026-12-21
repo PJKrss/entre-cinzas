@@ -40,7 +40,6 @@
   --danger: #ff3860;
   --success: #22e07a;
   --border: rgba(139, 61, 255, 0.4);
-  --border-glow: rgba(0, 217, 255, 0.5);
 }
 
 html, body {
@@ -58,9 +57,6 @@ html, body {
 #game-root { position: fixed; inset: 0; }
 #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-/* ============================================================
-   HUD
-   ============================================================ */
 #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
 #hud.hidden { display: none; }
 
@@ -154,9 +150,6 @@ html, body {
   pointer-events: none;
 }
 
-/* ============================================================
-   MENU PRINCIPAL — cinematográfico
-   ============================================================ */
 #main-menu, #pause-menu {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -168,8 +161,8 @@ html, body {
 .menu-bg {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse at 20% 30%, rgba(139,61,255,0.28), transparent 55%),
-    radial-gradient(ellipse at 80% 70%, rgba(0,217,255,0.22), transparent 55%),
+    radial-gradient(ellipse at 20% 30%, rgba(139,61,255,0.32), transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(0,217,255,0.25), transparent 55%),
     radial-gradient(ellipse at 50% 50%, rgba(7,6,13,1), rgba(7,6,13,1)),
     linear-gradient(180deg, #0a0817 0%, #07060d 60%, #0f0a1e 100%);
   z-index: -2;
@@ -179,7 +172,6 @@ html, body {
   0%,100% { filter: brightness(1); }
   50% { filter: brightness(1.15); }
 }
-
 .menu-bg::before {
   content: '';
   position: absolute; inset: 0;
@@ -201,12 +193,10 @@ html, body {
   50% { opacity: 0.9; }
   100% { transform: translate(-8px, -12px); opacity: 0.5; }
 }
-
 .menu-bg::after {
   content: '';
   position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(139,61,255,0.03) 3px, rgba(139,61,255,0.03) 4px);
+  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(139,61,255,0.03) 3px, rgba(139,61,255,0.03) 4px);
   opacity: 0.6;
   pointer-events: none;
 }
@@ -238,7 +228,6 @@ html, body {
   0%,100% { text-shadow: 0 0 20px var(--neon-purple), 0 0 40px var(--neon-purple), 0 0 60px rgba(0,217,255,0.5); }
   50% { text-shadow: 0 0 30px var(--neon-blue), 0 0 60px var(--neon-purple-glow), 0 0 80px rgba(0,217,255,0.7); }
 }
-
 .logo::before {
   content: 'ENTRE CINZAS';
   position: absolute;
@@ -255,7 +244,6 @@ html, body {
   94% { transform: translate(2px, 0); opacity: 0.35; }
   96% { transform: translate(0, 1px); opacity: 0.35; }
 }
-
 .subtitle {
   font-family: 'Rajdhani', sans-serif;
   font-size: clamp(11px, 2vw, 14px);
@@ -266,9 +254,7 @@ html, body {
   font-weight: 600;
   text-shadow: 0 0 12px rgba(0,217,255,0.6);
 }
-
 nav { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
-
 nav button {
   background: linear-gradient(135deg, rgba(13,11,24,0.85), rgba(139,61,255,0.12));
   border: 1px solid var(--border);
@@ -323,9 +309,6 @@ nav button:active { transform: translateY(0) scale(0.98); }
   text-shadow: 0 0 16px var(--neon-purple);
 }
 
-/* ============================================================
-   PAINÉIS
-   ============================================================ */
 #inventory-panel, #diary-panel, #map-panel, #settings-panel {
   position: absolute;
   top: 50%; left: 50%;
@@ -432,7 +415,6 @@ nav button:active { transform: translateY(0) scale(0.98); }
   font-weight: 700;
   text-shadow: 0 0 6px var(--neon-blue);
 }
-
 .inventory-footer {
   padding: 10px 22px;
   border-top: 1px solid var(--border);
@@ -448,35 +430,21 @@ nav button:active { transform: translateY(0) scale(0.98); }
   max-height: 58vh;
   flex: 1;
 }
-#diary-content .entry {
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(139,61,255,0.15);
-}
+#diary-content .entry { padding: 12px 0; border-bottom: 1px solid rgba(139,61,255,0.15); }
 #diary-content .entry h4 {
   font-family: 'Orbitron', sans-serif;
   color: var(--neon-purple-glow);
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-bottom: 5px;
-  font-weight: 700;
+  font-size: 11px; letter-spacing: 2px;
+  margin-bottom: 5px; font-weight: 700;
 }
-#diary-content .entry p {
-  font-size: 13px; color: var(--white);
-  line-height: 1.5;
-}
-#diary-content .entry.done h4::after {
-  content: ' ✓';
-  color: var(--success);
-  text-shadow: 0 0 8px var(--success);
-}
+#diary-content .entry p { font-size: 13px; color: var(--white); line-height: 1.5; }
+#diary-content .entry.done h4::after { content: ' ✓'; color: var(--success); text-shadow: 0 0 8px var(--success); }
 
 #map-canvas {
-  display: block;
-  margin: 16px auto;
+  display: block; margin: 16px auto;
   background: var(--bg-2);
   border: 1px solid var(--border);
-  max-width: 94%;
-  height: auto;
+  max-width: 94%; height: auto;
   border-radius: 4px;
 }
 
@@ -490,8 +458,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
 .setting label {
   font-family: 'Orbitron', sans-serif;
   font-size: 10px; letter-spacing: 2px;
-  color: var(--white-dim);
-  text-transform: uppercase;
+  color: var(--white-dim); text-transform: uppercase;
 }
 .setting select, .setting input[type=range] {
   flex: 1; max-width: 200px;
@@ -504,15 +471,8 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border-radius: 3px;
 }
 .setting input[type=range] { accent-color: var(--neon-purple); }
-.setting input[type=checkbox] {
-  width: 22px; height: 22px;
-  accent-color: var(--neon-purple);
-  cursor: pointer;
-}
+.setting input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--neon-purple); cursor: pointer; }
 
-/* ============================================================
-   LOADING
-   ============================================================ */
 #loading {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, #0d0b18 0%, #07060d 100%);
@@ -535,9 +495,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   width: min(360px, 80vw); height: 4px;
   background: rgba(139,61,255,0.15);
   margin: 0 auto 16px;
-  overflow: hidden;
-  border-radius: 2px;
-  position: relative;
+  overflow: hidden; border-radius: 2px; position: relative;
 }
 .loading-fill {
   height: 100%; width: 0%;
@@ -553,17 +511,12 @@ nav button:active { transform: translateY(0) scale(0.98); }
   text-transform: uppercase;
 }
 
-/* ============================================================
-   DEATH / CUTSCENE / TOAST
-   ============================================================ */
 #death-screen {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, rgba(40,0,20,0.96), rgba(7,6,13,0.98));
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  z-index: 400;
-  text-align: center;
-  padding: 20px;
+  z-index: 400; text-align: center; padding: 20px;
 }
 #death-screen.hidden { display: none; }
 #death-screen h1 {
@@ -590,8 +543,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   min-height: 48px;
 }
 #death-screen button:hover, #death-screen button:active {
-  background: var(--danger);
-  color: var(--white);
+  background: var(--danger); color: var(--white);
   box-shadow: 0 0 24px var(--danger);
 }
 
@@ -601,11 +553,9 @@ nav button:active { transform: translateY(0) scale(0.98); }
   position: absolute;
   bottom: 60px; left: 50%;
   transform: translateX(-50%);
-  max-width: 78%;
-  text-align: center;
+  max-width: 78%; text-align: center;
   font-size: clamp(14px, 2.5vw, 19px);
-  line-height: 1.5;
-  color: var(--white);
+  line-height: 1.5; color: var(--white);
   text-shadow: 0 2px 10px rgba(0,0,0,0.98), 0 0 14px rgba(139,61,255,0.5);
   background: linear-gradient(135deg, rgba(13,11,24,0.9), rgba(139,61,255,0.12));
   padding: 14px 22px;
@@ -620,11 +570,9 @@ nav button:active { transform: translateY(0) scale(0.98); }
 #cutscene-subtitle .speaker {
   color: var(--neon-blue);
   font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
-  letter-spacing: 3px;
+  font-size: 11px; letter-spacing: 3px;
   text-transform: uppercase;
-  display: block;
-  margin-bottom: 6px;
+  display: block; margin-bottom: 6px;
   text-shadow: 0 0 10px var(--neon-blue);
 }
 #btn-skip-cutscene {
@@ -635,10 +583,8 @@ nav button:active { transform: translateY(0) scale(0.98); }
   color: var(--white-dim);
   padding: 10px 16px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 10px;
-  letter-spacing: 2px;
-  cursor: pointer;
-  pointer-events: auto;
+  font-size: 10px; letter-spacing: 2px;
+  cursor: pointer; pointer-events: auto;
   border-radius: 3px;
   text-transform: uppercase;
   min-height: 44px;
@@ -649,8 +595,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   position: absolute;
   top: 100px; right: 20px;
   display: flex; flex-direction: column; gap: 8px;
-  z-index: 150;
-  pointer-events: none;
+  z-index: 150; pointer-events: none;
   max-width: 260px;
 }
 .toast {
@@ -658,40 +603,30 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border-left: 3px solid var(--neon-purple);
   padding: 10px 16px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
-  letter-spacing: 1.5px;
+  font-size: 11px; letter-spacing: 1.5px;
   color: var(--white);
   animation: slideIn 0.35s cubic-bezier(0.4,0,0.2,1);
   border-radius: 3px;
   box-shadow: 0 0 16px rgba(139,61,255,0.4);
-  text-transform: uppercase;
-  font-weight: 600;
+  text-transform: uppercase; font-weight: 600;
 }
 .toast.out { animation: slideOut 0.35s ease-in forwards; }
 @keyframes slideIn {
   from { transform: translateX(120%); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
-@keyframes slideOut {
-  to { transform: translateX(120%); opacity: 0; }
-}
+@keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
 
-/* ============================================================
-   ORIENTATION WARNING
-   ============================================================ */
 #orientation-warning {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, #0d0b18, #07060d);
   z-index: 900;
   display: flex; align-items: center; justify-content: center;
-  text-align: center;
-  padding: 24px;
-  flex-direction: column;
+  text-align: center; padding: 24px; flex-direction: column;
 }
 #orientation-warning.hidden { display: none !important; }
 #orientation-warning .rotate-icon {
-  font-size: 56px;
-  margin-bottom: 16px;
+  font-size: 56px; margin-bottom: 16px;
   animation: rot 2s ease-in-out infinite;
   filter: drop-shadow(0 0 20px var(--neon-purple));
 }
@@ -703,14 +638,10 @@ nav button:active { transform: translateY(0) scale(0.98); }
   font-family: 'Orbitron', sans-serif;
   font-size: 22px; letter-spacing: 5px;
   color: var(--neon-purple-glow);
-  margin-bottom: 8px;
-  text-shadow: 0 0 16px var(--neon-purple);
+  margin-bottom: 8px; text-shadow: 0 0 16px var(--neon-purple);
 }
 #orientation-warning p { color: var(--white-dim); font-size: 13px; letter-spacing: 1px; }
 
-/* ============================================================
-   MOBILE CONTROLS
-   ============================================================ */
 #mobile-controls {
   position: absolute; inset: 0;
   pointer-events: none;
@@ -737,8 +668,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border: 2px solid rgba(139,61,255,0.5);
   box-shadow: 0 0 20px rgba(139,61,255,0.3), inset 0 0 20px rgba(0,217,255,0.1);
   display: none;
-  align-items: center;
-  justify-content: center;
+  align-items: center; justify-content: center;
   pointer-events: none;
 }
 #joystick-base.active { display: flex; }
@@ -770,7 +700,6 @@ nav button:active { transform: translateY(0) scale(0.98); }
   gap: 10px;
   pointer-events: auto;
 }
-
 .mob-btn {
   width: 62px; height: 62px;
   border-radius: 50%;
@@ -778,13 +707,10 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border: 2px solid rgba(139,61,255,0.55);
   color: var(--white);
   font-size: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
+  user-select: none; -webkit-user-select: none;
   touch-action: manipulation;
   transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
   box-shadow: 0 0 12px rgba(139,61,255,0.35);
@@ -802,7 +728,6 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border-color: var(--neon-blue);
   box-shadow: 0 0 22px var(--neon-blue);
 }
-
 #btn-attack {
   grid-column: 2; grid-row: 1;
   width: 68px; height: 68px;
@@ -818,17 +743,14 @@ nav button:active { transform: translateY(0) scale(0.98); }
 
 #btn-interact {
   position: absolute;
-  right: 190px;
-  bottom: 108px;
+  right: 190px; bottom: 108px;
   width: 76px; height: 76px;
   background: linear-gradient(135deg, rgba(0,217,255,0.4), rgba(139,61,255,0.4));
   border-color: var(--neon-blue);
   box-shadow: 0 0 24px var(--neon-blue), 0 0 12px var(--neon-purple);
   font-family: 'Orbitron', sans-serif;
-  font-weight: 900;
-  font-size: 24px;
-  opacity: 0;
-  pointer-events: none;
+  font-weight: 900; font-size: 24px;
+  opacity: 0; pointer-events: none;
   transition: opacity 0.2s, transform 0.1s;
 }
 #btn-interact.visible { opacity: 1; pointer-events: auto; }
@@ -837,8 +759,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
-  display: flex;
-  gap: 8px;
+  display: flex; gap: 8px;
   pointer-events: auto;
 }
 .sys-btn {
@@ -868,25 +789,18 @@ nav button:active { transform: translateY(0) scale(0.98); }
   border: 1px solid var(--neon-purple);
   padding: 9px 18px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
-  letter-spacing: 1.5px;
+  font-size: 11px; letter-spacing: 1.5px;
   border-radius: 4px;
   color: var(--white);
   box-shadow: 0 0 24px rgba(139,61,255,0.5);
-  opacity: 0;
-  transition: opacity 0.2s;
+  opacity: 0; transition: opacity 0.2s;
   pointer-events: none;
   white-space: nowrap;
-  max-width: 90vw;
-  text-align: center;
-  text-transform: uppercase;
-  font-weight: 600;
+  max-width: 90vw; text-align: center;
+  text-transform: uppercase; font-weight: 600;
 }
 #interaction-prompt-mobile.visible { opacity: 1; }
 
-/* ============================================================
-   MEDIA QUERIES MOBILE
-   ============================================================ */
 @media (max-width: 900px), (pointer: coarse) {
   body { touch-action: none; }
   .hud-stats { gap: 4px; }
@@ -901,7 +815,6 @@ nav button:active { transform: translateY(0) scale(0.98); }
   #toast-container { top: 80px; right: 12px; max-width: 180px; }
   .toast { font-size: 10px; padding: 8px 12px; }
 }
-
 @media (orientation: landscape) and (max-height: 500px) {
   .hud-stats { flex-direction: row; gap: 10px; flex-wrap: wrap; max-width: 260px; }
   .stat .bar { width: 70px; }
@@ -918,9 +831,7 @@ nav button:active { transform: translateY(0) scale(0.98); }
   nav button { padding: 10px 20px; min-height: 42px; font-size: 11px; }
   .menu-content { padding: 22px 32px; }
   #pause-menu h2 { margin-bottom: 16px; font-size: 18px; }
-  .menu-bg::after { opacity: 0.3; }
 }
-
 @media (max-width: 380px) {
   .logo { letter-spacing: 6px; }
   .stat .bar { width: 66px; }
@@ -1094,21 +1005,18 @@ if (typeof HTMLScriptElement.supports !== 'function' || !HTMLScriptElement.suppo
 import * as THREE from 'three';
 
 // ============================================================
-// ORIENTATION MANAGER — robusto para Safari iOS
+// ORIENTATION MANAGER
 // ============================================================
 const OrientationManager = {
   _warningEl: null,
-  _mediaQuery: null,
   _pollId: null,
   _isMobile: false,
   _debounce: null,
-
   init() {
     this._warningEl = document.getElementById('orientation-warning');
     this._isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
                      (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
     if (!this._warningEl) return;
-
     window.addEventListener('resize', () => this.scheduleCheck());
     window.addEventListener('orientationchange', () => {
       this.check();
@@ -1116,37 +1024,19 @@ const OrientationManager = {
       setTimeout(() => this.check(), 350);
       setTimeout(() => this.check(), 700);
     });
-    try {
-      this._mediaQuery = window.matchMedia('(orientation: portrait)');
-      const listener = () => this.scheduleCheck();
-      if (this._mediaQuery.addEventListener) {
-        this._mediaQuery.addEventListener('change', listener);
-      } else if (this._mediaQuery.addListener) {
-        this._mediaQuery.addListener(listener);
-      }
-    } catch (e) {}
-
     this._pollId = setInterval(() => this.check(), 500);
     this.check();
-    setTimeout(() => this.check(), 300);
-    setTimeout(() => this.check(), 1000);
   },
-
   scheduleCheck() {
     if (this._debounce) clearTimeout(this._debounce);
     this._debounce = setTimeout(() => this.check(), 60);
   },
-
   check() {
     if (!this._warningEl) return;
-    if (!this._isMobile) {
-      this._warningEl.classList.add('hidden');
-      return;
-    }
+    if (!this._isMobile) { this._warningEl.classList.add('hidden'); return; }
     const w = window.innerWidth || document.documentElement.clientWidth || 0;
     const h = window.innerHeight || document.documentElement.clientHeight || 0;
-    const isPortrait = h > w + 2;
-    if (isPortrait) this._warningEl.classList.remove('hidden');
+    if (h > w + 2) this._warningEl.classList.remove('hidden');
     else this._warningEl.classList.add('hidden');
   }
 };
@@ -1170,8 +1060,8 @@ class Renderer {
     this.renderer.shadowMap.type = isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
-    this.renderer.setClearColor(0x050814, 1);
+    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.setClearColor(0x0f1424, 1);
     if (isMobile) this.renderer.shadowMap.autoUpdate = false;
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
@@ -1179,10 +1069,10 @@ class Renderer {
   resize() { this.renderer.setSize(window.innerWidth, window.innerHeight); }
   setQuality(q) {
     const r = this.renderer, isMobile = this.isMobile;
-    if (q === 'low') { r.setPixelRatio(0.75); r.shadowMap.enabled = false; r.toneMappingExposure = 1.15; }
-    else if (q === 'medium') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 1.25)); r.shadowMap.enabled = !isMobile; r.shadowMap.type = THREE.PCFShadowMap; r.toneMappingExposure = 1.05; }
-    else if (q === 'high') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.toneMappingExposure = 1.0; }
-    else { r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMappingExposure = 0.95; }
+    if (q === 'low') { r.setPixelRatio(0.75); r.shadowMap.enabled = false; r.toneMappingExposure = 1.25; }
+    else if (q === 'medium') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 1.25)); r.shadowMap.enabled = !isMobile; r.shadowMap.type = THREE.PCFShadowMap; r.toneMappingExposure = 1.15; }
+    else if (q === 'high') { r.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; r.toneMappingExposure = 1.1; }
+    else { r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMappingExposure = 1.05; }
   }
   updateShadows() {
     if (this.renderer.shadowMap.enabled && this.isMobile) {
@@ -1195,7 +1085,7 @@ class Renderer {
 }
 
 // ============================================================
-// INPUT — joystick + câmera touch + botões
+// INPUT
 // ============================================================
 class Input {
   constructor(domElement) {
@@ -1205,13 +1095,9 @@ class Input {
     this.locked = false;
     this.isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     this.touch = {
-      moveX: 0, moveY: 0,
-      cameraDX: 0, cameraDY: 0,
-      sprint: false, jump: false, crouch: false,
-      interact: false, attack: false,
-      _joyId: null, _camId: null,
-      _joyStart: { x: 0, y: 0 },
-      _camLast: { x: 0, y: 0 }
+      moveX: 0, moveY: 0, cameraDX: 0, cameraDY: 0,
+      sprint: false, jump: false, crouch: false, interact: false, attack: false,
+      _joyId: null, _camId: null, _joyStart: { x: 0, y: 0 }, _camLast: { x: 0, y: 0 }
     };
     this._bindKeyboard();
     if (!this.isTouch) this._bindMouse();
@@ -1257,7 +1143,6 @@ class Input {
         T._joyId = t.identifier;
         T._joyStart.x = t.clientX;
         T._joyStart.y = t.clientY;
-        // Joystick dinâmico: base aparece onde o dedo tocou
         joyBase.style.left = (t.clientX - JOY_RADIUS) + 'px';
         joyBase.style.top = (t.clientY - JOY_RADIUS) + 'px';
         joyBase.style.bottom = 'auto';
@@ -1403,10 +1288,7 @@ class Input {
     return d;
   }
 
-  consumeJump() {
-    if (this.touch.jump) { this.touch.jump = false; return true; }
-    return false;
-  }
+  consumeJump() { if (this.touch.jump) { this.touch.jump = false; return true; } return false; }
   consumeAttack() {
     if (this.touch.attack) { this.touch.attack = false; return true; }
     if (this.mouse.left) { this.mouse.left = false; return true; }
@@ -1428,11 +1310,11 @@ class ThirdPersonCamera {
     this.camera = camera;
     this.target = target;
     this.yaw = 0;
-    this.pitch = -0.25;
+    this.pitch = -0.22;
     this.distance = 4.8;
     this.minDistance = 1.6;
     this.maxDistance = 9;
-    this.sensitivity = 0.0025;
+    this.sensitivity = 0.0028;
     this.currentDistance = 4.8;
     this._targetPos = new THREE.Vector3();
     this._desired = new THREE.Vector3();
@@ -1465,14 +1347,11 @@ class ThirdPersonCamera {
     this.camera.position.lerp(this._desired, Math.min(1, dt * 12));
     this.camera.lookAt(this._targetPos);
   }
-  snapTo(position, lookAt) {
-    this.camera.position.copy(position);
-    this.camera.lookAt(lookAt);
-  }
+  snapTo(position, lookAt) { this.camera.position.copy(position); this.camera.lookAt(lookAt); }
 }
 
 // ============================================================
-// PLAYER — humano articulado (hierarquia de ossos)
+// PLAYER — Caio Valença (humano articulado)
 // ============================================================
 class Player {
   constructor(scene) {
@@ -1488,19 +1367,17 @@ class Player {
     this.isCrouching = false;
     this.isSprinting = false;
     this.stamina = 100;
-    this.animPhase = 0;      // fase do ciclo de passada
-    this.bodyBob = 0;        // balanço do tronco
-    this.targetRotation = 0;
+    this.animPhase = 0;
+    this._crouchOffset = 0;
     this._build();
     scene.add(this.object);
   }
 
   _build() {
-    // Materiais PBR
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc99a7a, roughness: 0.72, metalness: 0.0 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc99a7a, roughness: 0.72 });
     const skinDarkMat = new THREE.MeshStandardMaterial({ color: 0xa8765a, roughness: 0.75 });
-    const jacketMat = new THREE.MeshStandardMaterial({ color: 0x2a2635, roughness: 0.82, metalness: 0.08 });
-    const jacketTrimMat = new THREE.MeshStandardMaterial({ color: 0x1a1622, roughness: 0.7, metalness: 0.15 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: 0x3a2f24, roughness: 0.82, metalness: 0.08 });
+    const jacketTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e1810, roughness: 0.7, metalness: 0.15 });
     const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.9, metalness: 0.05 });
     const bootMat = new THREE.MeshStandardMaterial({ color: 0x0f0c14, roughness: 0.7, metalness: 0.2 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1310, roughness: 0.85 });
@@ -1511,18 +1388,16 @@ class Player {
     const backpackStrapMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.9 });
     const beltMat = new THREE.MeshStandardMaterial({ color: 0x14100c, roughness: 0.6, metalness: 0.3 });
 
-    // === RAIZ (tronco) ===
-    // Bacia / quadril
+    // Bacia
     const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.20), pantsMat);
     pelvis.position.y = 0.94;
     pelvis.castShadow = true;
     this.object.add(pelvis);
-    // Cinto
     const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.22), beltMat);
     belt.position.y = 1.04;
     this.object.add(belt);
 
-    // Torso (peito) — afunilado
+    // Torso
     const torsoGroup = new THREE.Group();
     torsoGroup.position.y = 1.05;
     this.object.add(torsoGroup);
@@ -1536,15 +1411,12 @@ class Player {
     upperTorso.position.y = 0.34;
     upperTorso.castShadow = true;
     torsoGroup.add(upperTorso);
-    // Gola / zíper
     const zipper = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.42, 0.02), jacketTrimMat);
     zipper.position.set(0, 0.25, 0.20);
     torsoGroup.add(zipper);
-    // Gola
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.08, 12), jacketTrimMat);
     collar.position.y = 0.51;
     torsoGroup.add(collar);
-    // Ombros
     const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 12), jacketMat);
     shoulderL.position.set(-0.22, 0.44, 0);
     shoulderL.castShadow = true;
@@ -1553,44 +1425,37 @@ class Player {
     shoulderR.position.x = 0.22;
     torsoGroup.add(shoulderR);
 
-    // === CABEÇA ===
+    // Cabeça
     const headGroup = new THREE.Group();
     headGroup.position.y = 0.62;
     torsoGroup.add(headGroup);
     this.headGroup = headGroup;
 
-    // Pescoço
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.10, 10), skinMat);
     neck.position.y = 0.01;
     headGroup.add(neck);
 
-    // Crânio
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), skinMat);
     skull.position.y = 0.15;
     skull.scale.set(0.95, 1.08, 1.0);
     skull.castShadow = true;
     headGroup.add(skull);
-    // Mandíbula
+
     const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), skinMat);
     jaw.position.set(0, 0.08, 0.02);
     jaw.scale.set(0.85, 0.75, 0.95);
     headGroup.add(jaw);
-    // Queixo / barba curta
+
     const beard = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), beardMat);
     beard.position.set(0, 0.08, 0.03);
     beard.scale.set(0.9, 0.9, 0.95);
     headGroup.add(beard);
 
-    // Cabelo
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.145, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      hairMat
-    );
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
     hair.position.y = 0.19;
     hair.scale.set(0.98, 1.05, 1.02);
     hair.castShadow = true;
     headGroup.add(hair);
-    // Cabelo lateral (costeleta)
     const sideHairL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), hairMat);
     sideHairL.position.set(-0.10, 0.14, -0.02);
     sideHairL.scale.set(0.7, 1.0, 1.2);
@@ -1599,7 +1464,6 @@ class Player {
     sideHairR.position.x = 0.10;
     headGroup.add(sideHairR);
 
-    // Olhos
     const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), eyeWhiteMat);
     eyeL.position.set(-0.048, 0.16, 0.115);
     eyeL.scale.set(1, 1, 0.6);
@@ -1613,23 +1477,19 @@ class Player {
     const irisR = irisL.clone();
     irisR.position.x = 0.048;
     headGroup.add(irisR);
-    // Sobrancelhas
     const browL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.015), hairMat);
     browL.position.set(-0.048, 0.195, 0.125);
     headGroup.add(browL);
     const browR = browL.clone();
     browR.position.x = 0.048;
     headGroup.add(browR);
-    // Nariz
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 8), skinMat);
     nose.position.set(0, 0.135, 0.14);
     nose.rotation.x = Math.PI / 2;
     headGroup.add(nose);
-    // Boca
     const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.01), skinDarkMat);
     mouth.position.set(0, 0.075, 0.132);
     headGroup.add(mouth);
-    // Orelhas
     const earL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), skinMat);
     earL.position.set(-0.13, 0.14, 0.0);
     earL.scale.set(0.5, 1.1, 0.9);
@@ -1638,25 +1498,21 @@ class Player {
     earR.position.x = 0.13;
     headGroup.add(earR);
 
-    // === BRAÇO ESQUERDO (hierarquia: ombro → cotovelo → mão) ===
+    // Braço esquerdo
     this.leftShoulder = new THREE.Group();
     this.leftShoulder.position.set(-0.26, 0.42, 0);
     torsoGroup.add(this.leftShoulder);
-
     const upperArmL = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.20, 6, 10), jacketMat);
     upperArmL.position.y = -0.15;
     upperArmL.castShadow = true;
     this.leftShoulder.add(upperArmL);
-
     this.leftElbow = new THREE.Group();
     this.leftElbow.position.y = -0.28;
     this.leftShoulder.add(this.leftElbow);
-
     const forearmL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.18, 6, 10), skinMat);
     forearmL.position.y = -0.14;
     forearmL.castShadow = true;
     this.leftElbow.add(forearmL);
-
     this.leftHand = new THREE.Group();
     this.leftHand.position.y = -0.26;
     this.leftElbow.add(this.leftHand);
@@ -1664,26 +1520,21 @@ class Player {
     handL.position.y = -0.03;
     handL.castShadow = true;
     this.leftHand.add(handL);
-    // Dedos simplificados
     const fingersL = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.08, 0.03), skinDarkMat);
     fingersL.position.y = -0.11;
     this.leftHand.add(fingersL);
 
-    // === BRAÇO DIREITO ===
+    // Braço direito
     this.rightShoulder = new THREE.Group();
     this.rightShoulder.position.set(0.26, 0.42, 0);
     torsoGroup.add(this.rightShoulder);
-
     const upperArmR = upperArmL.clone();
     this.rightShoulder.add(upperArmR);
-
     this.rightElbow = new THREE.Group();
     this.rightElbow.position.y = -0.28;
     this.rightShoulder.add(this.rightElbow);
-
     const forearmR = forearmL.clone();
     this.rightElbow.add(forearmR);
-
     this.rightHand = new THREE.Group();
     this.rightHand.position.y = -0.26;
     this.rightElbow.add(this.rightHand);
@@ -1692,25 +1543,21 @@ class Player {
     const fingersR = fingersL.clone();
     this.rightHand.add(fingersR);
 
-    // === PERNA ESQUERDA (quadril → joelho → pé) ===
+    // Perna esquerda
     this.leftHip = new THREE.Group();
     this.leftHip.position.set(-0.10, 0.90, 0);
     this.object.add(this.leftHip);
-
     const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.28, 6, 10), pantsMat);
     thighL.position.y = -0.19;
     thighL.castShadow = true;
     this.leftHip.add(thighL);
-
     this.leftKnee = new THREE.Group();
     this.leftKnee.position.y = -0.36;
     this.leftHip.add(this.leftKnee);
-
     const shinL = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.28, 6, 10), pantsMat);
     shinL.position.y = -0.19;
     shinL.castShadow = true;
     this.leftKnee.add(shinL);
-
     this.leftFoot = new THREE.Group();
     this.leftFoot.position.y = -0.36;
     this.leftKnee.add(this.leftFoot);
@@ -1722,21 +1569,17 @@ class Player {
     soleL.position.set(0, -0.10, 0.04);
     this.leftFoot.add(soleL);
 
-    // === PERNA DIREITA ===
+    // Perna direita
     this.rightHip = new THREE.Group();
     this.rightHip.position.set(0.10, 0.90, 0);
     this.object.add(this.rightHip);
-
     const thighR = thighL.clone();
     this.rightHip.add(thighR);
-
     this.rightKnee = new THREE.Group();
     this.rightKnee.position.y = -0.36;
     this.rightHip.add(this.rightKnee);
-
     const shinR = shinL.clone();
     this.rightKnee.add(shinR);
-
     this.rightFoot = new THREE.Group();
     this.rightFoot.position.y = -0.36;
     this.rightKnee.add(this.rightFoot);
@@ -1745,29 +1588,29 @@ class Player {
     const soleR = soleL.clone();
     this.rightFoot.add(soleR);
 
-    // === MOCHILA ===
-    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.18), backpackMat);
-    backpack.position.set(0, 0.30, -0.24);
+    // Mochila (referência: volumosa, com alças e bolso frontal)
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.20), backpackMat);
+    backpack.position.set(0, 0.30, -0.26);
     backpack.castShadow = true;
     torsoGroup.add(backpack);
-    // Alças
+    const backpackTop = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), backpackMat);
+    backpackTop.position.set(0, 0.52, -0.26);
+    torsoGroup.add(backpackTop);
     const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.03), backpackStrapMat);
     strapL.position.set(-0.11, 0.32, 0.21);
     torsoGroup.add(strapL);
     const strapR = strapL.clone();
     strapR.position.x = 0.11;
     torsoGroup.add(strapR);
-    // Bolso da mochila
-    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.14, 0.05), backpackStrapMat);
-    pocket.position.set(0, 0.20, -0.34);
+    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.06), backpackStrapMat);
+    pocket.position.set(0, 0.20, -0.38);
     torsoGroup.add(pocket);
-
-    // Salva referências para animação
-    this.pelvisRef = pelvis;
+    const pocketFlap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.04), backpackMat);
+    pocketFlap.position.set(0, 0.28, -0.38);
+    torsoGroup.add(pocketFlap);
   }
 
   update(dt, input, camera) {
-    // Vetor de movimento relativo à câmera
     const forward = new THREE.Vector3(-Math.sin(camera.yaw), 0, -Math.cos(camera.yaw));
     const right = new THREE.Vector3(Math.cos(camera.yaw), 0, -Math.sin(camera.yaw));
 
@@ -1778,11 +1621,9 @@ class Player {
     const moveMagnitude = Math.min(1, Math.hypot(moveDir.x, moveDir.z));
     if (moveDir.lengthSq() > 0) moveDir.normalize();
 
-    // Estados
     this.isCrouching = input.isDown('ControlLeft') || input.isDown('ControlRight');
     this.isSprinting = (input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && mv.z > 0.2 && !this.isCrouching && this.stamina > 5;
 
-    // Velocidade alvo
     let targetSpeed = this.maxSpeed * moveMagnitude;
     if (this.isSprinting) {
       targetSpeed *= this.sprintMultiplier;
@@ -1794,15 +1635,12 @@ class Player {
       this.stamina = Math.min(100, this.stamina + dt * 6);
     }
 
-    // Movimento horizontal com inércia
     const desiredVel = moveDir.multiplyScalar(targetSpeed);
     this.velocity.x += (desiredVel.x - this.velocity.x) * Math.min(1, dt * 12);
     this.velocity.z += (desiredVel.z - this.velocity.z) * Math.min(1, dt * 12);
 
-    // Gravidade
     this.velocity.y -= 25 * dt;
 
-    // Aplica
     this.object.position.x += this.velocity.x * dt;
     this.object.position.z += this.velocity.z * dt;
 
@@ -1816,13 +1654,11 @@ class Player {
       this.onGround = false;
     }
 
-    // Pulo
     if ((input.isDown('Space') || input.consumeJump()) && this.onGround) {
       this.velocity.y = 8.2;
       this.onGround = false;
     }
 
-    // Rotação do corpo na direção do movimento
     const speed2D = Math.hypot(this.velocity.x, this.velocity.z);
     if (speed2D > 0.15) {
       const targetAngle = Math.atan2(this.velocity.x, this.velocity.z);
@@ -1833,27 +1669,20 @@ class Player {
       this.object.rotation.y += diff * Math.min(1, dt * 10);
     }
 
-    // === ANIMAÇÃO PROCEDURAL ===
     this.speed = speed2D;
     const walking = speed2D > 0.3;
 
-    if (walking) {
-      this.animPhase += dt * (this.isSprinting ? 14 : 9);
-    } else {
-      // Volta suavemente para pose neutra
-      this.animPhase += dt * 2;
-    }
+    if (walking) this.animPhase += dt * (this.isSprinting ? 14 : 9);
+    else this.animPhase += dt * 2;
 
     const phase = this.animPhase;
     const strideAmp = walking ? Math.min(1, speed2D / this.maxSpeed) : 0;
     const swing = Math.sin(phase) * 0.55 * strideAmp;
     const swingOpp = Math.sin(phase + Math.PI) * 0.55 * strideAmp;
-
-    // Idle: respiração sutil
     const breath = Math.sin(phase * 0.5) * 0.02;
+
     this.torso.position.y = 1.05 + breath * 0.3;
 
-    // Pernas
     this.leftHip.rotation.x = swing;
     this.rightHip.rotation.x = swingOpp;
     this.leftKnee.rotation.x = Math.max(0, -Math.sin(phase)) * 0.7 * strideAmp;
@@ -1861,43 +1690,30 @@ class Player {
     this.leftFoot.rotation.x = -swing * 0.3;
     this.rightFoot.rotation.x = -swingOpp * 0.3;
 
-    // Braços (balanço oposto às pernas)
-    const armSwing = walking ? Math.sin(phase) * 0.6 * strideAmp * (this.isSprinting ? 1.4 : 1) : 0;
     this.leftShoulder.rotation.x = -swing * 0.8;
     this.rightShoulder.rotation.x = -swingOpp * 0.8;
     this.leftElbow.rotation.x = -Math.abs(swing) * 0.4 - 0.15;
     this.rightElbow.rotation.x = -Math.abs(swingOpp) * 0.4 - 0.15;
-    // Braços ligeiramente afastados do corpo
     this.leftShoulder.rotation.z = 0.12;
     this.rightShoulder.rotation.z = -0.12;
 
-    // Corrida: tronco inclinado para frente
     const leanFwd = this.isSprinting ? 0.15 : 0;
     this.torso.rotation.x = leanFwd + breath * 0.5;
-
-    // Cabeça: leve balanço contrário ao tronco
     this.headGroup.rotation.x = -leanFwd * 0.6;
     this.headGroup.rotation.y = Math.sin(phase * 0.5) * 0.03;
 
-    // Agachar: quadril abaixa, joelhos dobram
     const crouchTarget = this.isCrouching ? 0.55 : 0;
     const crouchLerp = Math.min(1, dt * 10);
-    this._crouchOffset = this._crouchOffset ?? 0;
     this._crouchOffset += (crouchTarget - this._crouchOffset) * crouchLerp;
-    this.object.position.y = Math.max(0, this.object.position.y - this._crouchOffset * 0.0); // não interfere no pulo
-    this.object.children.forEach(c => {});
-    // Compensa: se agachado, escala vertical do grupo raiz para efeito visual
-    // mais natural que deslocar o quadril: aplicamos em pernas/torso
-    const crouchKnee = this._crouchOffset * 1.1;
     if (this.isCrouching && this.onGround) {
-      this.leftKnee.rotation.x += crouchKnee;
-      this.rightKnee.rotation.x += crouchKnee;
-      this.leftHip.rotation.x -= crouchKnee * 0.5;
-      this.rightHip.rotation.x -= crouchKnee * 0.5;
+      const ck = this._crouchOffset * 1.1;
+      this.leftKnee.rotation.x += ck;
+      this.rightKnee.rotation.x += ck;
+      this.leftHip.rotation.x -= ck * 0.5;
+      this.rightHip.rotation.x -= ck * 0.5;
       this.torso.position.y = 1.05 - this._crouchOffset * 0.35 + breath * 0.3;
     }
 
-    // Pulo: pernas dobradas no ar
     if (!this.onGround) {
       this.leftKnee.rotation.x = 1.2;
       this.rightKnee.rotation.x = 1.0;
@@ -1928,15 +1744,14 @@ class Player {
 }
 
 // ============================================================
-// WORLD — Estação 12 rica e cinematográfica
+// WORLD — Rua urbana pós-apocalíptica inspirada na referência
 // ============================================================
 class World {
   constructor(scene) {
     this.scene = scene;
     this.colliders = [];
     this.interactables = [];
-    this.animals = [];
-    this._buildStation12();
+    this._buildWorld();
   }
 
   _mat(color, rough = 0.9, metal = 0, emissive = 0) {
@@ -1945,7 +1760,6 @@ class World {
       emissive: emissive || 0x000000, emissiveIntensity: emissive ? 1 : 0
     });
   }
-
   _addBox(x, y, z, sx, sy, sz, mat, opts = {}) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
     m.position.set(x, y, z);
@@ -1962,380 +1776,761 @@ class World {
     return m;
   }
 
-  _buildStation12() {
-    // === CHÃO ===
-    const groundMat = this._mat(0x1a1626, 0.98);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140, 64, 64), groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    // Variação de cor procedural
-    const colors = [];
-    const pos = ground.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const v = 0.78 + Math.random() * 0.22;
-      colors.push(0.10 * v, 0.09 * v, 0.15 * v);
-    }
-    ground.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    ground.material.vertexColors = true;
-    this.scene.add(ground);
+  _buildWorld() {
+    // === ASFALTO DA RUA (principal) ===
+    const asphalt = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 220, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1a1d28, roughness: 0.95 })
+    );
+    asphalt.rotation.x = -Math.PI / 2;
+    asphalt.receiveShadow = true;
+    this.scene.add(asphalt);
 
-    // === TRILHOS (paralelos) ===
-    const railMat = this._mat(0x4a4a5a, 0.5, 0.85);
-    const sleeperMat = this._mat(0x2a1f18, 0.95);
-    for (const railZ of [-8, -7, 7, 8]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(90, 0.10, 0.12), railMat);
-      rail.position.set(0, 0.08, railZ);
-      rail.castShadow = true;
-      this.scene.add(rail);
+    // Faixas amarelas centrais (tracejadas)
+    const stripeMat = this._mat(0xc9a520, 0.85, 0.05);
+    for (let z = -100; z <= 100; z += 4) {
+      this._addBox(0, 0.02, z, 0.18, 0.02, 1.8, stripeMat, { collider: false, castShadow: false });
     }
-    for (let x = -44; x <= 44; x += 2) {
-      const sleeper = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 3.0), sleeperMat);
-      sleeper.position.set(x, 0.04, -7.5);
-      sleeper.castShadow = false;
-      this.scene.add(sleeper);
-      const sleeper2 = sleeper.clone();
-      sleeper2.position.z = 7.5;
-      this.scene.add(sleeper2);
+    // Faixa amarela contínua lateral (desgastada)
+    for (let z = -100; z <= 100; z += 6) {
+      this._addBox(-3.5, 0.02, z, 0.1, 0.02, 3.2, stripeMat, { collider: false, castShadow: false });
+      this._addBox(3.5, 0.02, z, 0.1, 0.02, 3.2, stripeMat, { collider: false, castShadow: false });
     }
 
-    // === VAGÕES FERROVIÁRIOS ===
-    this._buildTrainCar(-20, 0, -8, 0x3a2a4a);
-    this._buildTrainCar(-8, 0, 7.5, 0x4a2a3a);
-    this._buildTrainCar(14, 0, -8, 0x2a3a4a);
+    // === CALÇADAS ===
+    const sidewalkMat = this._mat(0x2a2d38, 0.95);
+    this._addBox(-10, 0.08, 0, 6, 0.16, 200, sidewalkMat, { collider: false });
+    this._addBox(10, 0.08, 0, 6, 0.16, 200, sidewalkMat, { collider: false });
 
-    // === PRÉDIO DA ESTAÇÃO ===
-    this._buildStationBuilding(0, 0, -17);
+    // === PRÉDIOS (fachadas dos dois lados) ===
+    this._buildBuildingRow(-16, -80, 12, 8, 6, 0x2a2a3a);   // esquerdo
+    this._buildBuildingRow(-16, -55, 12, 10, 6, 0x1f2a3a);
+    this._buildBuildingRow(-16, -28, 12, 7, 6, 0x2a1f3a);
+    this._buildBuildingRow(-16, 0, 12, 9, 6, 0x1a1f2a);
+    this._buildBuildingRow(-16, 28, 12, 6, 6, 0x2a2a3a);
+    this._buildBuildingRow(-16, 55, 12, 8, 6, 0x1f1a2a);
+    this._buildBuildingRow(-16, 80, 12, 7, 6, 0x2a2a3a);
 
-    // === PLATAFORMA ===
-    this._addBox(0, 0.25, -13, 34, 0.5, 5, this._mat(0x2a2438, 0.9, 0.05), { collider: false });
+    this._buildBuildingRow(16, -80, 12, 8, 6, 0x2a2a3a);    // direito
+    this._buildBuildingRow(16, -55, 12, 9, 6, 0x1f2a3a);
+    this._buildBuildingRow(16, -28, 12, 7, 6, 0x2a1f3a);
+    this._buildBuildingRow(16, 0, 12, 8, 6, 0x1a1f2a);
+    this._buildBuildingRow(16, 28, 12, 7, 6, 0x2a2a3a);
+    this._buildBuildingRow(16, 55, 12, 9, 6, 0x1f1a2a);
+    this._buildBuildingRow(16, 80, 12, 6, 6, 0x2a2a3a);
 
-    // === CASAS DE SOBREVIVENTES ===
-    this._buildShack(-26, 0, 12, 6, 3.2, 5, 0x2a1f38);
-    this._buildShack(24, 0, 14, 6.5, 3.4, 5.5, 0x1f1a2e);
-    this._buildShack(-18, 0, 20, 5, 3.0, 6, 0x2a1f38);
-    this._buildShack(16, 0, 22, 5.5, 3.2, 5, 0x1f1a2e);
-    this._buildShack(-4, 0, 26, 5, 3.0, 5, 0x2a1f38);
+    // === TÁXIS ABANDONADOS (o elemento da referência) ===
+    this._buildTaxi(2.5, 0, -12, -0.15, { door: 'open', hood: 'open', broken: true, hazard: true });
+    this._buildTaxi(-3, 0, 8, 0.25, { door: 'closed', broken: true, hazard: true });
+    this._buildTaxi(2, 0, 32, 0.4, { door: 'open', broken: false, hazard: false });
 
-    // === MURO PERIMETRAL ===
-    this._buildWalls();
+    // === OUTROS VEÍCULOS ===
+    this._buildTruck(-3, 0, -32, 0.1, 0x5a1a1a);       // caminhão vermelho
+    this._buildCar(-2.5, 0, 24, 0.3, 0x1a2a3a);        // carro azul
+    this._buildCar(3.5, 0, 55, -0.2, 0x2a2a2a);        // carro escuro
+    this._buildPoliceCar(-3, 0, -55, 0.15);            // viatura
 
-    // === CARROS ABANDONADOS ===
-    this._buildCar(-14, 0, -24, 0x3a1f2f, { door: 'open', hood: 'open' });
-    this._buildCar(12, 0, -26, 0x1f2f4a, { door: 'closed', hood: 'open' });
-    this._buildCar(-20, 0, 2, 0x4a2f1a, { door: 'open' });
-    this._buildCar(22, 0, -3, 0x2a2a2a, { trunk: 'open' });
-
-    // === POSTES DE LUZ ===
-    for (const px of [-30, -16, 16, 30]) {
-      this._buildLightPost(px, 0, -18, 0x00d9ff);
+    // === POSTES DE ILUMINAÇÃO ===
+    for (const z of [-70, -40, -10, 20, 50, 80]) {
+      this._buildLightPost(-8, 0, z, 0xffe0a0);
+      this._buildLightPost(8, 0, z, 0xffe0a0);
     }
-    for (const px of [-22, 0, 22]) {
-      this._buildLightPost(px, 0, 20, 0x8b3dff);
+
+    // === PLACAS ===
+    this._buildOneWaySign(9, 0, -10);
+    this._buildSignboard(9, 0, 12, 'PIZZA', 0x8b3dff);
+    this._buildSignboard(-9, 0, -20, 'FARMÁCIA', 0x00d9ff);
+    this._buildYellowArrow(-8, 0, 14);                 // seta amarela (referência)
+    this._buildYellowArrow(-8, 0, -30);
+
+    // === FIOS DE LUZ PENDURADOS (decoração natalina quebrada) ===
+    this._buildHolidayLights(-10, 5, 8, 10, 5, 8);
+    this._buildHolidayLights(-10, 4.5, -20, 10, 4.5, -20);
+    this._buildHolidayLights(-10, 5, 40, 10, 5, 40);
+
+    // === SACOS DE LIXO E ENTULHO ===
+    this._buildTrashPile(-6, 0, 2);
+    this._buildTrashPile(6, 0, -18);
+    this._buildTrashPile(-7, 0, -45);
+    this._buildTrashPile(5, 0, 40);
+    this._buildTrashPile(-5, 0, 60);
+    this._buildDebris(-2, 0, 15);
+    this._buildDebris(2, 0, 45);
+
+    // === LIXO ESPALHADO (InstancedMesh — papéis, latinhas, garrafas) ===
+    this._buildScatteredTrash();
+
+    // === ÁRVORES SECAS (galhos nus) ===
+    for (const [x, z] of [[-6, -50], [6, -50], [-6, 50], [6, 50], [-6, 0], [6, 30]]) {
+      this._buildBareTree(x, 0, z, 1.0);
     }
 
-    // === FOGUEIRA CENTRAL ===
-    this._buildCampfire(0, 0, 10);
+    // === NEVE / GEADA FINA NO CHÃO ===
+    this._buildSnowPatches();
+
+    // === VAPOR SAINDO DE BUEIROS ===
+    this._buildSteamVent(-4, 0, 12);
+    this._buildSteamVent(4, 0, -25);
+
+    // === ESTAÇÃO 12: PRÉDIO E PLATAFORMA (região 1) ===
+    this._buildStationBuilding(-16, 0, -8, 12, 8, 6);
+    this._buildStationBuilding(16, 0, 8, 12, 8, 6);
 
     // === RÁDIO COMUNITÁRIO ===
-    this._buildRadio(-4, 0, -22);
+    this._buildRadio(-8, 0, -20);
 
-    // === CAIXAS E BARRIS ===
-    for (let i = 0; i < 6; i++) {
-      this._addBox(-10 + i * 0.9, 0.35, 16, 0.6, 0.7, 0.6, this._mat(0x3a2a1a, 0.95), { collider: true });
-    }
-    for (let i = 0; i < 5; i++) {
-      const barrel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.32, 0.9, 12),
-        this._mat(0x2a3a1a, 0.85, 0.3)
-      );
-      barrel.position.set(10 + i * 0.8, 0.45, 18);
-      barrel.castShadow = true;
-      barrel.receiveShadow = true;
-      this.scene.add(barrel);
-      const box = new THREE.Box3().setFromObject(barrel);
-      this.colliders.push(box);
-    }
+    // === FOGUEIRA ===
+    this._buildCampfire(-8, 0, 20);
 
-    // === ÁRVORES E VEGETAÇÃO ===
-    this._buildTree(-35, 0, -25, 1.0);
-    this._buildTree(35, 0, -20, 1.2);
-    this._buildTree(-38, 0, 5, 0.9);
-    this._buildTree(38, 0, 25, 1.0);
-    this._buildTree(-30, 0, 30, 1.1);
-    this._buildTree(28, 0, -32, 0.85);
-    this._buildBushes();
+    // === PORTÃO DE SAÍDA (missão 1) ===
+    this._buildExitGate(0, 0, -100);
 
-    // === DESTROÇOS ===
-    this._addBox(-6, 0.15, -3, 1.5, 0.3, 0.8, this._mat(0x3a3025, 0.95), { collider: false, rotY: 0.6 });
-    this._addBox(8, 0.15, 12, 1.2, 0.3, 0.7, this._mat(0x3a3025, 0.95), { collider: false, rotY: -0.4 });
-    this._addBox(-22, 0.2, -6, 2, 0.4, 1, this._mat(0x2a2a3a, 0.9), { collider: false, rotY: 0.3 });
-    this._addBox(18, 0.15, 8, 0.8, 0.3, 1.4, this._mat(0x2a2a3a, 0.9), { collider: false, rotY: 1.2 });
-
-    // === MESA DE TRABALHO ===
-    this._addBox(-8, 0.8, 20, 2.0, 0.1, 0.9, this._mat(0x3a2a1a, 0.85), { collider: true });
-    for (const dx of [-0.9, 0.9]) for (const dz of [-0.35, 0.35]) {
-      this._addBox(-8 + dx, 0.4, 20 + dz, 0.08, 0.8, 0.08, this._mat(0x2a1a10, 0.9), { collider: false });
-    }
-    // Objetos na mesa
-    this._addBox(-8.3, 0.88, 20, 0.3, 0.15, 0.25, this._mat(0x8b3dff, 0.5, 0.1), { collider: false });
-    this._addBox(-7.8, 0.86, 20, 0.25, 0.1, 0.35, this._mat(0x00d9ff, 0.5, 0.1), { collider: false });
+    // === MURO PERIMETRAL (limites do mundo) ===
+    this._buildWalls();
   }
 
-  _buildStationBuilding(x, y, z) {
-    // Base
-    const wallMat = this._mat(0x3a2a4a, 0.9);
-    const roofMat = this._mat(0x1a1428, 0.85);
-    const trimMat = this._mat(0x1a1225, 0.8, 0.1);
+  _buildBuildingRow(x, z, w, h, d, color) {
+    // Fachada com janelas — cada prédio tem sua variação
+    const wallMat = this._mat(color, 0.92);
+    this._addBox(x, h / 2, z, w, h, d, wallMat, { collider: true });
+
+    // Janelas (grid 3x4)
     const windowMat = new THREE.MeshStandardMaterial({
       color: 0x0a0812, roughness: 0.3, metalness: 0.4,
-      emissive: 0x2a1a5a, emissiveIntensity: 0.4
+      emissive: 0x1a0f0a, emissiveIntensity: 0.5
     });
-
-    // Corpo principal
-    this._addBox(x, y + 2.5, z, 18, 5, 9, wallMat, { collider: true });
-    // Cobertura (duas águas)
-    const roof1 = new THREE.Mesh(new THREE.BoxGeometry(19, 0.3, 5.2), roofMat);
-    roof1.position.set(x, y + 6.0, z + 2.3);
-    roof1.rotation.x = -0.55;
-    roof1.castShadow = true;
-    this.scene.add(roof1);
-    const roof2 = roof1.clone();
-    roof2.position.z = z - 2.3;
-    roof2.rotation.x = 0.55;
-    this.scene.add(roof2);
-
-    // Porta central (abertura visual)
-    this._addBox(x, y + 1.2, z + 4.52, 1.6, 2.6, 0.08, trimMat, { collider: false });
-
-    // Janelas
-    for (const wx of [-6, -3, 3, 6]) {
-      this._addBox(x + wx, y + 2.6, z + 4.55, 1.3, 1.5, 0.06, windowMat, { collider: false, castShadow: false });
-    }
-
-    // Placa "ESTAÇÃO 12" sobre a porta
-    const signBg = this._addBox(x, y + 4.2, z + 4.55, 4.2, 0.9, 0.08, this._mat(0x1a1225, 0.7, 0.2), { collider: false });
-    const signText = this._addBox(x, y + 4.2, z + 4.62, 3.6, 0.55, 0.04, this._mat(0x00d9ff, 0.3, 0.6, 0x00d9ff), { collider: false, castShadow: false });
-
-    // Interior: bancos
-    this._addBox(x - 4, y + 0.65, z - 1.5, 3, 0.15, 0.7, this._mat(0x2a1f18, 0.85), { collider: false });
-    this._addBox(x + 4, y + 0.65, z - 1.5, 3, 0.15, 0.7, this._mat(0x2a1f18, 0.85), { collider: false });
-    // Balcão
-    this._addBox(x, y + 1.0, z - 3.0, 8, 0.15, 0.8, this._mat(0x3a2a1a, 0.85), { collider: true });
-    // Paredes laterais (para dar volume)
-    this._addBox(x - 9.2, y + 2.5, z, 0.2, 5, 9, wallMat, { collider: true });
-    this._addBox(x + 9.2, y + 2.5, z, 0.2, 5, 9, wallMat, { collider: true });
-  }
-
-  _buildTrainCar(x, y, z, color) {
-    const bodyMat = this._mat(color, 0.8, 0.3);
-    const roofMat = this._mat(0x1a1a22, 0.9);
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: 0x0a0812, roughness: 0.3, metalness: 0.4,
-      emissive: 0x2a1a5a, emissiveIntensity: 0.3
+    const windowLitMat = new THREE.MeshStandardMaterial({
+      color: 0xffb860, roughness: 0.3, metalness: 0.4,
+      emissive: 0xffa040, emissiveIntensity: 1.2
     });
-    const metalMat = this._mat(0x333340, 0.4, 0.85);
-
-    // Corpo
-    this._addBox(x, y + 1.6, z, 9, 2.0, 2.4, bodyMat, { collider: true });
-    // Teto
-    this._addBox(x, y + 2.7, z, 9.2, 0.25, 2.6, roofMat, { collider: false });
-    // Janelas laterais
-    for (const wx of [-3.5, -2, -0.5, 1, 2.5, 4]) {
-      this._addBox(x + wx, y + 1.7, z + 1.22, 1.0, 0.9, 0.06, windowMat, { collider: false, castShadow: false });
-    }
-    // Porta central
-    this._addBox(x - 1.5, y + 1.3, z - 1.22, 1.1, 2.0, 0.06, this._mat(0x1a1425, 0.85, 0.15), { collider: false });
-    // Rodas (8)
-    for (const wx of [-3.3, 3.3]) {
-      for (const wz of [-1.1, 1.1]) {
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.42, 0.42, 0.25, 16),
-          metalMat
-        );
-        wheel.rotation.x = Math.PI / 2;
-        wheel.position.set(x + wx, y + 0.42, z + wz);
-        wheel.castShadow = true;
-        this.scene.add(wheel);
+    const side = x < 0 ? 1 : -1; // lado voltado para a rua
+    const winX = x + side * (w / 2 + 0.01);
+    for (let wy = 2; wy < h - 1; wy += 2.2) {
+      for (let wz = -d / 2 + 1.5; wz <= d / 2 - 1.5; wz += 2.5) {
+        const lit = Math.random() < 0.2;
+        const wm = lit ? windowLitMat : windowMat;
+        this._addBox(winX, wy, z + wz, 0.08, 1.2, 1.4, wm, { collider: false, castShadow: false });
+        if (lit) {
+          const light = new THREE.PointLight(0xffa040, 0.8, 6, 2);
+          light.position.set(winX + side * 0.5, wy, z + wz);
+          this.scene.add(light);
+        }
       }
     }
-    // Engates
-    this._addBox(x + 4.6, y + 1.2, z, 0.4, 0.2, 0.3, metalMat, { collider: false });
-    this._addBox(x - 4.6, y + 1.2, z, 0.4, 0.2, 0.3, metalMat, { collider: false });
+
+    // Cornija do telhado
+    this._addBox(x, h + 0.2, z, w * 1.05, 0.3, d * 1.05, this._mat(0x1a1a24, 0.9), { collider: false });
+    // Porta (entrada)
+    const doorX = x + side * (w / 2 + 0.02);
+    this._addBox(doorX, 1.1, z, 0.06, 2.2, 1.2, this._mat(0x0f0a14, 0.85), { collider: false });
   }
 
-  _buildCar(x, y, z, color, opts = {}) {
-    const bodyMat = this._mat(color, 0.7, 0.4);
+  _buildTaxi(x, y, z, rotY, opts = {}) {
+    const bodyMat = this._mat(0xe6a800, 0.65, 0.35); // amarelo táxi
     const roofMat = this._mat(0x1a1a22, 0.85);
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: 0x0a1420, roughness: 0.25, metalness: 0.55,
-      transparent: true, opacity: 0.7
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x0a1420, roughness: 0.2, metalness: 0.55,
+      transparent: true, opacity: 0.75
     });
     const metalMat = this._mat(0x333340, 0.4, 0.85);
     const chromeMat = this._mat(0x999aa0, 0.3, 0.9);
+    const hazardMat = new THREE.MeshStandardMaterial({
+      color: 0xffaa00, emissive: 0xffaa00, emissiveIntensity: 1.5, roughness: 0.4
+    });
 
-    // Carroceria
-    this._addBox(x, y + 0.65, z, 3.8, 0.7, 1.7, bodyMat, { collider: true });
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.rotation.y = rotY;
+
+    // Carroceria principal (afunilada, mais alta na frente)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.75, 1.75), bodyMat);
+    body.position.y = 0.72;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    // Capô (mais baixo na frente)
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 1.7), bodyMat);
+    hood.position.set(1.15, 0.95, 0);
+    hood.castShadow = true;
+    group.add(hood);
+
     // Cabine
-    this._addBox(x - 0.2, y + 1.2, z, 2.0, 0.55, 1.6, bodyMat, { collider: false });
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 1.6), bodyMat);
+    cabin.position.set(-0.15, 1.28, 0);
+    cabin.castShadow = true;
+    group.add(cabin);
+
     // Teto
-    this._addBox(x - 0.2, y + 1.5, z, 1.9, 0.08, 1.5, roofMat, { collider: false });
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.5), roofMat);
+    roof.position.set(-0.15, 1.58, 0);
+    group.add(roof);
+
+    // Letreiro "TÁXI" no teto
+    const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.2), this._mat(0xffd040, 0.5, 0.3, 0xffaa00));
+    taxiSign.position.set(-0.15, 1.75, 0);
+    taxiSign.castShadow = true;
+    group.add(taxiSign);
+
     // Janelas laterais
-    this._addBox(x - 0.2, y + 1.25, z + 0.81, 1.7, 0.4, 0.02, windowMat, { collider: false, castShadow: false });
-    this._addBox(x - 0.2, y + 1.25, z - 0.81, 1.7, 0.4, 0.02, windowMat, { collider: false, castShadow: false });
+    if (!opts.broken) {
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.4, 0.02), glassMat);
+      wl.position.set(-0.15, 1.28, 0.82);
+      group.add(wl);
+      const wr = wl.clone();
+      wr.position.z = -0.82;
+      group.add(wr);
+    } else {
+      // Janela quebrada (fragmento)
+      const shard = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.35, 0.02), glassMat);
+      shard.position.set(-0.15, 1.28, 0.82);
+      shard.rotation.z = 0.15;
+      group.add(shard);
+    }
+
     // Para-brisa
-    this._addBox(x + 0.85, y + 1.25, z, 0.08, 0.4, 1.4, windowMat, { collider: false, castShadow: false });
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 1.45), glassMat);
+    ws.position.set(0.78, 1.28, 0);
+    group.add(ws);
+
     // Rodas
     for (const wx of [-1.2, 1.2]) {
       for (const wz of [-0.85, 0.85]) {
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14),
-          this._mat(0x0a0a0a, 0.9)
-        );
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14), this._mat(0x0a0a0a, 0.9));
         wheel.rotation.x = Math.PI / 2;
-        wheel.position.set(x + wx, y + 0.32, z + wz);
+        wheel.position.set(wx, 0.32, wz);
         wheel.castShadow = true;
-        this.scene.add(wheel);
-        // Calota
-        const hub = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.15, 0.15, 0.24, 10),
-          chromeMat
-        );
+        group.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 10), chromeMat);
         hub.rotation.x = Math.PI / 2;
-        hub.position.set(x + wx, y + 0.32, z + wz);
-        this.scene.add(hub);
+        hub.position.set(wx, 0.32, wz);
+        group.add(hub);
+      }
+    }
+
+    // Faróis
+    const hlMat = this._mat(0xddeeff, 0.2, 0.8, 0x99bbff);
+    const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.32), hlMat);
+    hl1.position.set(1.9, 0.72, 0.55);
+    group.add(hl1);
+    const hl2 = hl1.clone();
+    hl2.position.z = -0.55;
+    group.add(hl2);
+
+    // Lanternas traseiras
+    const tlMat = new THREE.MeshStandardMaterial({ color: 0xaa2222, emissive: 0xaa2222, emissiveIntensity: 0.8, roughness: 0.3 });
+    const tl1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.32), tlMat);
+    tl1.position.set(-1.9, 0.72, 0.55);
+    group.add(tl1);
+    const tl2 = tl1.clone();
+    tl2.position.z = -0.55;
+    group.add(tl2);
+
+    // Pisca-alerta (luz âmbar pulsante)
+    if (opts.hazard) {
+      const hz1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.16), hazardMat);
+      hz1.position.set(1.9, 0.85, 0.72);
+      group.add(hz1);
+      const hz2 = hz1.clone();
+      hz2.position.z = -0.72;
+      group.add(hz2);
+    }
+
+    // Porta aberta (referência)
+    if (opts.door === 'open') {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.05), bodyMat);
+      door.position.set(0.15, 1.05, 0.95);
+      door.rotation.y = 1.15;
+      door.castShadow = true;
+      group.add(door);
+    }
+
+    // Capô aberto (amassado)
+    if (opts.hood === 'open') {
+      const hoodMesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 1.6), bodyMat);
+      hoodMesh.position.set(1.1, 1.25, 0);
+      hoodMesh.rotation.z = -0.7;
+      hoodMesh.castShadow = true;
+      group.add(hoodMesh);
+    }
+
+    // Colisor (um carro por inteiro)
+    this.scene.add(group);
+    const box = new THREE.Box3().setFromObject(group);
+    this.colliders.push(box);
+
+    // Luz âmbar pulsante (se aplicável)
+    if (opts.hazard) {
+      const hazardLight = new THREE.PointLight(0xffaa00, 1.2, 5, 2);
+      hazardLight.position.set(x + Math.cos(rotY) * 2, 1.0, z - Math.sin(rotY) * 2);
+      hazardLight.userData.pulse = true;
+      this.scene.add(hazardLight);
+    }
+  }
+
+  _buildCar(x, y, z, rotY, color) {
+    const bodyMat = this._mat(color, 0.7, 0.4);
+    const roofMat = this._mat(0x1a1a22, 0.85);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a1420, roughness: 0.25, metalness: 0.55, transparent: true, opacity: 0.7 });
+    const chromeMat = this._mat(0x999aa0, 0.3, 0.9);
+
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.rotation.y = rotY;
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 1.6), bodyMat);
+    body.position.y = 0.65; body.castShadow = true; body.receiveShadow = true;
+    group.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 1.5), bodyMat);
+    cabin.position.set(-0.15, 1.2, 0); cabin.castShadow = true;
+    group.add(cabin);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.4), roofMat);
+    roof.position.set(-0.15, 1.5, 0);
+    group.add(roof);
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.4, 0.02), glassMat);
+    wl.position.set(-0.15, 1.22, 0.76); group.add(wl);
+    const wr = wl.clone(); wr.position.z = -0.76; group.add(wr);
+
+    for (const wx of [-1.15, 1.15]) {
+      for (const wz of [-0.8, 0.8]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.20, 14), this._mat(0x0a0a0a, 0.9));
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, 0.30, wz);
+        wheel.castShadow = true;
+        group.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 10), chromeMat);
+        hub.rotation.x = Math.PI / 2;
+        hub.position.set(wx, 0.30, wz);
+        group.add(hub);
+      }
+    }
+    this.scene.add(group);
+    this.colliders.push(new THREE.Box3().setFromObject(group));
+  }
+
+  _buildTruck(x, y, z, rotY, color) {
+    const bodyMat = this._mat(color, 0.7, 0.4);
+    const metalMat = this._mat(0x333340, 0.4, 0.85);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a1420, roughness: 0.25, metalness: 0.55, transparent: true, opacity: 0.7 });
+
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.rotation.y = rotY;
+
+    // Cabine
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 2.0), bodyMat);
+    cab.position.set(2.2, 1.5, 0); cab.castShadow = true;
+    group.add(cab);
+    // Para-brisa
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 1.7), glassMat);
+    ws.position.set(3.32, 2.0, 0);
+    group.add(ws);
+    // Baú traseiro
+    const cargo = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.8, 2.2), this._mat(0x1a1a24, 0.9));
+    cargo.position.set(-1.5, 2.0, 0); cargo.castShadow = true;
+    group.add(cargo);
+    // Rodas (6)
+    for (const wx of [-3, 0, 2.5]) {
+      for (const wz of [-1.1, 1.1]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 16), this._mat(0x0a0a0a, 0.9));
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, 0.5, wz);
+        wheel.castShadow = true;
+        group.add(wheel);
       }
     }
     // Faróis
-    this._addBox(x + 1.9, y + 0.65, z + 0.55, 0.08, 0.18, 0.32, this._mat(0xddeeff, 0.2, 0.8, 0x99bbff), { collider: false, castShadow: false });
-    this._addBox(x + 1.9, y + 0.65, z - 0.55, 0.08, 0.18, 0.32, this._mat(0xddeeff, 0.2, 0.8, 0x99bbff), { collider: false, castShadow: false });
-    // Lanternas traseiras
-    this._addBox(x - 1.9, y + 0.65, z + 0.55, 0.08, 0.18, 0.32, this._mat(0xaa2222, 0.3, 0.6, 0xaa2222), { collider: false, castShadow: false });
-    this._addBox(x - 1.9, y + 0.65, z - 0.55, 0.08, 0.18, 0.32, this._mat(0xaa2222, 0.3, 0.6, 0xaa2222), { collider: false, castShadow: false });
+    const hlMat = this._mat(0xddeeff, 0.2, 0.8, 0x99bbff);
+    group.add(this._addBoxMesh(3.4, 1.0, 0.7, 0.08, 0.25, 0.35, hlMat));
+    group.add(this._addBoxMesh(3.4, 1.0, -0.7, 0.08, 0.25, 0.35, hlMat));
 
-    // Porta aberta
-    if (opts.door === 'open') {
-      const door = this._addBox(x + 0.2, y + 1.0, z + 0.92, 0.9, 0.75, 0.05, bodyMat, { collider: false, rotY: 1.2 });
-    }
-    // Capô aberto
-    if (opts.hood === 'open') {
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 1.5), bodyMat);
-      hood.position.set(x + 1.1, y + 1.2, z);
-      hood.rotation.z = -0.7;
-      hood.castShadow = true;
-      this.scene.add(hood);
-    }
-    // Porta-malas aberto
-    if (opts.trunk === 'open') {
-      const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 1.5), bodyMat);
-      trunk.position.set(x - 1.5, y + 1.15, z);
-      trunk.rotation.z = 0.7;
-      trunk.castShadow = true;
-      this.scene.add(trunk);
-    }
+    this.scene.add(group);
+    this.colliders.push(new THREE.Box3().setFromObject(group));
   }
 
-  _buildShack(x, y, z, w, h, d, color) {
-    const wallMat = this._mat(color, 0.95);
-    const roofMat = this._mat(0x1a1420, 0.85);
-    // Piso
-    this._addBox(x, y + 0.1, z, w, 0.2, d, this._mat(0x2a2015, 0.95), { collider: true });
-    // Paredes
-    this._addBox(x, y + h / 2, z + d / 2, w, h, 0.18, wallMat, { collider: true });
-    this._addBox(x, y + h / 2, z - d / 2, w, h, 0.18, wallMat, { collider: true });
-    this._addBox(x - w / 2, y + h / 2, z, 0.18, h, d, wallMat, { collider: true });
-    this._addBox(x + w / 2, y + h / 2, z, 0.18, h, d, wallMat, { collider: true });
-    // Telhado duas águas
-    const r1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.15, 0.12, d * 0.72), roofMat);
-    r1.position.set(x, y + h + 0.4, z + d * 0.17);
-    r1.rotation.x = -0.5;
-    r1.castShadow = true;
-    this.scene.add(r1);
-    const r2 = r1.clone();
-    r2.position.z = z - d * 0.17;
-    r2.rotation.x = 0.5;
-    this.scene.add(r2);
-    // Porta (abertura)
-    this._addBox(x, y + 1.05, z + d / 2 + 0.02, 1.1, 2.1, 0.05, this._mat(0x1a1410, 0.85, 0.15), { collider: false });
-    // Janela
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: 0x0a0812, roughness: 0.35, metalness: 0.4,
-      emissive: 0x2a1a5a, emissiveIntensity: 0.3
-    });
-    this._addBox(x - w / 2 + 1, y + h / 2 + 0.3, z, 0.06, 0.9, 1.0, windowMat, { collider: false, castShadow: false });
+  _addBoxMesh(x, y, z, sx, sy, sz, mat) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+    m.position.set(x, y, z);
+    return m;
   }
 
-  _buildTower(x, y, z) {
-    const mat = this._mat(0x2a1f38, 0.9, 0.1);
-    // Base pernas
-    for (const dx of [-0.9, 0.9]) for (const dz of [-0.9, 0.9]) {
-      this._addBox(x + dx, y + 3, z + dz, 0.15, 6, 0.15, mat, { collider: false });
+  _buildPoliceCar(x, y, z, rotY) {
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.rotation.y = rotY;
+
+    const white = this._mat(0xf0f0f0, 0.5, 0.3);
+    const blue = this._mat(0x1a2a6a, 0.5, 0.3);
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a1420, roughness: 0.25, metalness: 0.55, transparent: true, opacity: 0.7 });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 1.6), white);
+    body.position.y = 0.65; body.castShadow = true;
+    group.add(body);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.2, 1.65), blue);
+    stripe.position.y = 0.75;
+    group.add(stripe);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 1.5), white);
+    cabin.position.set(-0.15, 1.2, 0); cabin.castShadow = true;
+    group.add(cabin);
+
+    // Sirene
+    const red = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.15), this._mat(0xff2222, 0.4, 0.3, 0xff2222));
+    red.position.set(-0.15, 1.65, 0.35); group.add(red);
+    const blueLight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.15), this._mat(0x2288ff, 0.4, 0.3, 0x2288ff));
+    blueLight.position.set(-0.15, 1.65, -0.35); group.add(blueLight);
+
+    for (const wx of [-1.15, 1.15]) for (const wz of [-0.8, 0.8]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.20, 14), this._mat(0x0a0a0a, 0.9));
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(wx, 0.30, wz);
+      wheel.castShadow = true;
+      group.add(wheel);
     }
-    // Plataforma
-    this._addBox(x, y + 6, z, 2.6, 0.15, 2.6, mat, { collider: false });
-    // Cobertura
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.4, 4), this._mat(0x1a1428, 0.85));
-    roof.position.set(x, y + 7.3, z);
-    roof.rotation.y = Math.PI / 4;
-    roof.castShadow = true;
-    this.scene.add(roof);
-    // Luz no topo
-    const lamp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2, 10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x4de6ff, emissive: 0x00d9ff, emissiveIntensity: 2.5, roughness: 0.4 })
-    );
-    lamp.position.set(x, y + 6.15, z);
-    this.scene.add(lamp);
-    const light = new THREE.PointLight(0x00d9ff, 1.5, 14, 2);
-    light.position.set(x, y + 6.2, z);
-    this.scene.add(light);
+    this.scene.add(group);
+    this.colliders.push(new THREE.Box3().setFromObject(group));
   }
 
   _buildLightPost(x, y, z, color) {
     const metal = this._mat(0x1a1a22, 0.7, 0.5);
-    // Poste
-    this._addBox(x, y + 2.5, z, 0.12, 5, 0.12, metal, { collider: false });
-    // Braço horizontal
-    this._addBox(x + 0.4, y + 4.9, z, 0.9, 0.08, 0.08, metal, { collider: false });
+    this._addBox(x, y + 3, z, 0.14, 6, 0.14, metal, { collider: false });
+    // Braço
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.08), metal);
+    arm.position.set(x + 0.6, y + 5.9, z);
+    this.scene.add(arm);
     // Lâmpada
     const lamp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 10, 10),
-      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 2.8, roughness: 0.4 })
+      new THREE.SphereGeometry(0.18, 10, 10),
+      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 2.5, roughness: 0.4 })
     );
-    lamp.position.set(x + 0.85, y + 4.85, z);
+    lamp.position.set(x + 1.15, y + 5.85, z);
     this.scene.add(lamp);
     // Luz
-    const light = new THREE.PointLight(color, 2.5, 16, 2);
-    light.position.set(x + 0.85, y + 4.85, z);
+    const light = new THREE.PointLight(color, 2.0, 14, 2);
+    light.position.set(x + 1.15, y + 5.85, z);
     this.scene.add(light);
+  }
+
+  _buildOneWaySign(x, y, z) {
+    const metal = this._mat(0x4a4a5a, 0.5, 0.7);
+    this._addBox(x, y + 1.5, z, 0.1, 3, 0.1, metal, { collider: false });
+    // Placa retangular branca
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 0.06), this._mat(0x1a1a22, 0.7, 0.2));
+    sign.position.set(x, y + 3.0, z);
+    sign.rotation.y = Math.PI / 2;
+    sign.castShadow = true;
+    this.scene.add(sign);
+    // Seta branca
+    const arrow = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.08), this._mat(0xf2f4ff, 0.5));
+    arrow.position.set(x, y + 3.0, z);
+    arrow.rotation.y = Math.PI / 2;
+    this.scene.add(arrow);
+  }
+
+  _buildSignboard(x, y, z, text, color) {
+    const metal = this._mat(0x2a2a3a, 0.7, 0.4);
+    this._addBox(x, y + 3, z, 0.12, 6, 0.12, metal, { collider: false });
+    // Painel emissivo
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 1.8, 1.2),
+      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 1.5, roughness: 0.3 })
+    );
+    panel.position.set(x, y + 4.5, z);
+    panel.rotation.y = Math.PI / 2;
+    panel.castShadow = true;
+    this.scene.add(panel);
+    const light = new THREE.PointLight(color, 1.2, 8, 2);
+    light.position.set(x + (x < 0 ? 0.8 : -0.8), y + 4.5, z);
+    this.scene.add(light);
+  }
+
+  _buildYellowArrow(x, y, z) {
+    // Placa amarela com seta preta (referência visual)
+    this._addBox(x, y + 0.4, z, 1.4, 1.4, 0.06, this._mat(0xe6c020, 0.85), { collider: false });
+    // Seta preta (chevron)
+    const blackMat = this._mat(0x0a0a0a, 0.9);
+    const a1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.08), blackMat);
+    a1.position.set(x - 0.2, y + 0.6, z);
+    a1.rotation.z = -0.6;
+    this.scene.add(a1);
+    const a2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.08), blackMat);
+    a2.position.set(x - 0.2, y + 0.2, z);
+    a2.rotation.z = 0.6;
+    this.scene.add(a2);
+  }
+
+  _buildHolidayLights(x1, y1, z1, x2, y2, z2) {
+    // Cabo entre dois pontos + pequenas lâmpadas
+    const start = new THREE.Vector3(x1, y1, z1);
+    const end = new THREE.Vector3(x2, y2, z2);
+    const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+    mid.y -= 1.2; // catenária
+    // Pontos ao longo da catenária (5 pontos de controle para Curve)
+    const curve = new THREE.CatmullRomCurve3([
+      start,
+      new THREE.Vector3().lerpVectors(start, mid, 0.5).setY(y1 - 0.6),
+      mid,
+      new THREE.Vector3().lerpVectors(mid, end, 0.5).setY(y2 - 0.6),
+      end
+    ]);
+    // Cabo
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 20, 0.015, 6, false),
+      this._mat(0x0a0a0a, 0.9)
+    );
+    this.scene.add(tube);
+    // Lâmpadas ao longo
+    const count = 12;
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const p = curve.getPoint(t);
+      const isLit = Math.random() < 0.7;
+      if (!isLit) continue;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 6, 6),
+        new THREE.MeshStandardMaterial({
+          color: Math.random() < 0.5 ? 0xffaa40 : 0xffe090,
+          emissive: Math.random() < 0.5 ? 0xffaa40 : 0xffe090,
+          emissiveIntensity: 2.0, roughness: 0.4
+        })
+      );
+      bulb.position.copy(p);
+      this.scene.add(bulb);
+    }
+    // Luz ambiente fraca na área
+    const light = new THREE.PointLight(0xffcc80, 0.6, 8, 2);
+    light.position.copy(mid);
+    this.scene.add(light);
+  }
+
+  _buildTrashPile(x, y, z) {
+    const bagMat = this._mat(0x1a1a1a, 0.85, 0.05);
+    for (let i = 0; i < 5; i++) {
+      const bag = new THREE.Mesh(
+        new THREE.SphereGeometry(0.35 + Math.random() * 0.15, 8, 8),
+        bagMat
+      );
+      bag.position.set(
+        x + (Math.random() - 0.5) * 1.4,
+        0.3 + Math.random() * 0.3,
+        z + (Math.random() - 0.5) * 1.4
+      );
+      bag.scale.y = 0.85;
+      bag.castShadow = true;
+      this.scene.add(bag);
+    }
+    // Caixa de papelão
+    this._addBox(x + 0.5, 0.25, z, 0.5, 0.5, 0.5, this._mat(0x4a3a24, 0.9), { collider: false, rotY: Math.random() * Math.PI });
+  }
+
+  _buildDebris(x, y, z) {
+    for (let i = 0; i < 4; i++) {
+      this._addBox(
+        x + (Math.random() - 0.5) * 2, 0.15,
+        z + (Math.random() - 0.5) * 2,
+        0.3 + Math.random() * 0.5, 0.15 + Math.random() * 0.2, 0.3 + Math.random() * 0.5,
+        this._mat(0x1a1410, 0.95),
+        { collider: false, rotY: Math.random() * Math.PI }
+      );
+    }
+  }
+
+  _buildScatteredTrash() {
+    // InstancedMesh: 200 pequenos objetos espalhados (papéis, latinhas, garrafas)
+    const geo = new THREE.BoxGeometry(0.15, 0.02, 0.25);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xa8a8b0, roughness: 0.9 });
+    const count = 200;
+    const items = new THREE.InstancedMesh(geo, mat, count);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      const z = -100 + Math.random() * 200;
+      const x = (Math.random() - 0.5) * 18;
+      dummy.position.set(x, 0.03, z);
+      dummy.rotation.set(0, Math.random() * Math.PI, 0);
+      dummy.scale.set(1 + Math.random(), 1, 1 + Math.random() * 2);
+      dummy.updateMatrix();
+      items.setMatrixAt(i, dummy.matrix);
+    }
+    items.instanceMatrix.needsUpdate = true;
+    this.scene.add(items);
+
+    // Latinas/garrafas coloridas (InstancedMesh separado)
+    const canGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8);
+    const canMat = new THREE.MeshStandardMaterial({ color: 0xd03030, roughness: 0.5, metalness: 0.5 });
+    const canCount = 40;
+    const cans = new THREE.InstancedMesh(canGeo, canMat, canCount);
+    for (let i = 0; i < canCount; i++) {
+      const z = -100 + Math.random() * 200;
+      const x = (Math.random() - 0.5) * 18;
+      dummy.position.set(x, 0.06, z);
+      dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      cans.setMatrixAt(i, dummy.matrix);
+    }
+    cans.instanceMatrix.needsUpdate = true;
+    this.scene.add(cans);
+  }
+
+  _buildBareTree(x, y, z, scale) {
+    const trunkMat = this._mat(0x2a1f14, 0.95);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12 * scale, 0.20 * scale, 2.5 * scale, 8),
+      trunkMat
+    );
+    trunk.position.set(x, y + 1.25 * scale, z);
+    trunk.castShadow = true;
+    this.scene.add(trunk);
+
+    // Galhos (cilindros finos)
+    const branches = [
+      [0, 2.4, 0, 0.9, 0.6, 0.4],
+      [0, 2.5, 0, -0.7, 0.5, -0.5],
+      [0, 2.2, 0, 0.5, 0.6, 0.6],
+      [0, 2.3, 0, -0.5, 0.5, 0.7],
+      [0, 2.6, 0, 0.4, 0.5, -0.6]
+    ];
+    for (const [bx, by, bz, dx, dy, dz] of branches) {
+      const len = Math.hypot(dx, dy, dz);
+      const branch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02 * scale, 0.05 * scale, len * scale, 5),
+        trunkMat
+      );
+      branch.position.set(x + bx * scale + dx * scale * 0.5, y + by * scale + dy * scale * 0.5, z + bz * scale + dz * scale * 0.5);
+      branch.lookAt(x + bx * scale + dx * scale, y + by * scale + dy * scale, z + bz * scale + dz * scale);
+      branch.rotateX(Math.PI / 2);
+      branch.castShadow = true;
+      this.scene.add(branch);
+    }
+    this.colliders.push(new THREE.Box3(
+      new THREE.Vector3(x - 0.3, y, z - 0.3),
+      new THREE.Vector3(x + 0.3, y + 3, z + 0.3)
+    ));
+  }
+
+  _buildSnowPatches() {
+    // Manchas de neve/geada (planos brancos levemente transparentes)
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xe8ecf5, roughness: 0.9, transparent: true, opacity: 0.35 });
+    for (let i = 0; i < 20; i++) {
+      const z = -90 + Math.random() * 180;
+      const x = (Math.random() - 0.5) * 16;
+      const snow = new THREE.Mesh(new THREE.CircleGeometry(0.8 + Math.random() * 1.5, 8), snowMat);
+      snow.rotation.x = -Math.PI / 2;
+      snow.position.set(x, 0.02, z);
+      snow.receiveShadow = false;
+      this.scene.add(snow);
+    }
+  }
+
+  _buildSteamVent(x, y, z) {
+    // Bueiro + partículas de vapor
+    const grate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 0.4, 0.05, 8),
+      this._mat(0x2a2a3a, 0.7, 0.6)
+    );
+    grate.position.set(x, 0.03, z);
+    this.scene.add(grate);
+    // Vapor: 15 partículas
+    const steamGroup = new THREE.Group();
+    steamGroup.position.set(x, 0.2, z);
+    for (let i = 0; i < 15; i++) {
+      const p = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15 + Math.random() * 0.15, 6, 6),
+        new THREE.MeshStandardMaterial({
+          color: 0xd0d8e8, transparent: true, opacity: 0.25,
+          roughness: 1.0, depthWrite: false
+        })
+      );
+      p.position.set((Math.random() - 0.5) * 0.4, Math.random() * 2.5, (Math.random() - 0.5) * 0.4);
+      p.userData.baseY = p.position.y;
+      p.userData.phase = Math.random() * Math.PI * 2;
+      steamGroup.add(p);
+    }
+    this.scene.add(steamGroup);
+    this._steamVents = this._steamVents || [];
+    this._steamVents.push(steamGroup);
+  }
+
+  _buildStationBuilding(x, y, z, w, h, d) {
+    // Prédio da estação em 3D (dois lados da rua)
+    const wallMat = this._mat(0x2a2a3a, 0.92);
+    this._addBox(x, h / 2, z, w, h, d, wallMat, { collider: true });
+    // Telhado duas águas
+    const roofMat = this._mat(0x1a1428, 0.85);
+    const side = x < 0 ? 1 : -1;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 1.05, 0.3, d * 0.72), roofMat);
+    roof.position.set(x, h + 0.5, z + d * 0.18);
+    roof.rotation.x = -0.4;
+    roof.castShadow = true;
+    this.scene.add(roof);
+    const roof2 = roof.clone();
+    roof2.position.z = z - d * 0.18;
+    roof2.rotation.x = 0.4;
+    this.scene.add(roof2);
+
+    // Placa "ESTAÇÃO 12"
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.9, 4.0),
+      this._mat(0x1a1225, 0.7, 0.2, 0x2a1a5a)
+    );
+    sign.position.set(x + side * (w / 2 + 0.1), h - 1.2, z);
+    sign.castShadow = true;
+    this.scene.add(sign);
+    // Painel emissivo azul
+    const signText = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.5, 3.4),
+      new THREE.MeshStandardMaterial({ color: 0x00d9ff, emissive: 0x00d9ff, emissiveIntensity: 1.2, roughness: 0.3 })
+    );
+    signText.position.set(x + side * (w / 2 + 0.15), h - 1.2, z);
+    this.scene.add(signText);
+    // Porta
+    this._addBox(x + side * (w / 2 + 0.02), 1.1, z, 0.06, 2.2, 1.6, this._mat(0x0f0a14, 0.85), { collider: false });
+  }
+
+  _buildRadio(x, y, z) {
+    this._addBox(x, y + 0.55, z, 1.8, 0.1, 0.9, this._mat(0x2a1a10, 0.85), { collider: true });
+    for (const dx of [-0.8, 0.8]) for (const dz of [-0.35, 0.35]) {
+      this._addBox(x + dx, y + 0.28, z + dz, 0.1, 0.55, 0.1, this._mat(0x1a1010, 0.9), { collider: false });
+    }
+    this._addBox(x, y + 0.78, z, 0.7, 0.4, 0.4, this._mat(0x1a1a2a, 0.5, 0.6), { collider: false });
+    this._addBox(x + 0.28, y + 1.45, z, 0.02, 1.0, 0.02, this._mat(0x9a9aa0, 0.3, 0.9), { collider: false });
+    const display = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.35, 0.15),
+      new THREE.MeshBasicMaterial({ color: 0x22e07a })
+    );
+    display.position.set(x, y + 0.88, z + 0.21);
+    this.scene.add(display);
+    const displayLight = new THREE.PointLight(0x22e07a, 0.8, 4, 2);
+    displayLight.position.set(x, y + 1.0, z + 0.3);
+    this.scene.add(displayLight);
+
+    this.interactables.push({
+      id: 'radio-community',
+      position: new THREE.Vector3(x, y + 0.88, z),
+      radius: 2.5,
+      label: 'Ligar o rádio',
+      key: 'E',
+      handled: false
+    });
   }
 
   _buildCampfire(x, y, z) {
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      const stone = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.18),
-        this._mat(0x3a3040, 0.95)
-      );
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18), this._mat(0x3a3040, 0.95));
       stone.position.set(x + Math.cos(a) * 0.65, y + 0.1, z + Math.sin(a) * 0.65);
       stone.rotation.set(Math.random(), Math.random(), Math.random());
       stone.castShadow = true;
       this.scene.add(stone);
     }
     for (let i = 0; i < 4; i++) {
-      const log = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.07, 0.09, 0.9, 8),
-        this._mat(0x1a1010, 0.95)
-      );
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.9, 8), this._mat(0x1a1010, 0.95));
       log.rotation.z = Math.PI / 2;
       log.rotation.y = (i / 4) * Math.PI;
       log.position.set(x, y + 0.16, z);
       log.castShadow = true;
       this.scene.add(log);
     }
-    const fire = new THREE.Mesh(
-      new THREE.ConeGeometry(0.35, 0.7, 8),
-      new THREE.MeshBasicMaterial({ color: 0xff8833 })
-    );
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 8), new THREE.MeshBasicMaterial({ color: 0xff8833 }));
     fire.position.set(x, y + 0.55, z);
     this.scene.add(fire);
     const fireLight = new THREE.PointLight(0xff8833, 3.5, 14, 2);
@@ -2344,121 +2539,44 @@ class World {
     this._campfire = { fire, light: fireLight, pos: new THREE.Vector3(x, y, z) };
   }
 
-  _buildRadio(x, y, z) {
-    // Mesa
-    this._addBox(x, y + 0.55, z, 1.8, 0.1, 0.9, this._mat(0x2a1a10, 0.85), { collider: true });
-    for (const dx of [-0.8, 0.8]) for (const dz of [-0.35, 0.35]) {
-      this._addBox(x + dx, y + 0.28, z + dz, 0.1, 0.55, 0.1, this._mat(0x1a1010, 0.9), { collider: false });
-    }
-    // Rádio corpo
-    this._addBox(x, y + 0.78, z, 0.7, 0.4, 0.4, this._mat(0x1a1a2a, 0.5, 0.6), { collider: false });
-    // Antena
-    this._addBox(x + 0.28, y + 1.45, z, 0.02, 1.0, 0.02, this._mat(0x9a9aa0, 0.3, 0.9), { collider: false });
-    // Display emissivo verde
-    const display = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.35, 0.15),
-      new THREE.MeshBasicMaterial({ color: 0x22e07a })
+  _buildExitGate(x, y, z) {
+    // Portão norte (abertura no muro em z=-100)
+    const metal = this._mat(0x1a1a22, 0.6, 0.5);
+    // Postes
+    this._addBox(x - 6, y + 1.5, z, 0.3, 3, 0.3, metal, { collider: true });
+    this._addBox(x + 6, y + 1.5, z, 0.3, 3, 0.3, metal, { collider: true });
+    // Travessa superior
+    this._addBox(x, y + 3.0, z, 12, 0.2, 0.3, metal, { collider: false });
+    // Placa "SAÍDA" emissiva
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 0.4, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x22e07a, emissive: 0x22e07a, emissiveIntensity: 1.5, roughness: 0.3 })
     );
-    display.position.set(x, y + 0.88, z + 0.21);
-    this.scene.add(display);
-    // Botões
-    this._addBox(x - 0.2, y + 0.88, z + 0.21, 0.06, 0.06, 0.02, this._mat(0xff3860, 0.4, 0.3, 0xff3860), { collider: false, castShadow: false });
-    this._addBox(x - 0.05, y + 0.88, z + 0.21, 0.06, 0.06, 0.02, this._mat(0x00d9ff, 0.4, 0.3, 0x00d9ff), { collider: false, castShadow: false });
-    // Luz do display
-    const displayLight = new THREE.PointLight(0x22e07a, 0.8, 4, 2);
-    displayLight.position.set(x, y + 1.0, z + 0.3);
-    this.scene.add(displayLight);
-
-    this.interactables.push({
-      id: 'radio-community',
-      position: new THREE.Vector3(x, y + 0.88, z),
-      radius: 2.2,
-      label: 'Ligar o rádio',
-      key: 'E',
-      handled: false
-    });
-  }
-
-  _buildTree(x, y, z, scale) {
-    const trunkMat = this._mat(0x1a1208, 0.95);
-    const leafMat = new THREE.MeshStandardMaterial({
-      color: 0x2a3a2a, roughness: 0.9,
-      flatShading: false
-    });
-    // Tronco
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 2.2 * scale, 8),
-      trunkMat
-    );
-    trunk.position.set(x, y + 1.1 * scale, z);
-    trunk.castShadow = true;
-    trunk.receiveShadow = true;
-    this.scene.add(trunk);
-    // Copa (várias esferas)
-    const canopyPositions = [
-      [0, 2.5, 0, 1.0],
-      [0.5, 2.1, 0.3, 0.75],
-      [-0.4, 2.3, -0.2, 0.8],
-      [0.3, 3.0, -0.3, 0.7],
-      [-0.2, 2.8, 0.5, 0.65]
-    ];
-    for (const [dx, dy, dz, r] of canopyPositions) {
-      const leaf = new THREE.Mesh(
-        new THREE.SphereGeometry(r * scale, 12, 10),
-        leafMat
-      );
-      leaf.position.set(x + dx * scale, y + dy * scale, z + dz * scale);
-      leaf.castShadow = true;
-      this.scene.add(leaf);
-    }
-    // Colisor do tronco
-    const box = new THREE.Box3(
-      new THREE.Vector3(x - 0.3 * scale, y, z - 0.3 * scale),
-      new THREE.Vector3(x + 0.3 * scale, y + 3, z + 0.3 * scale)
-    );
-    this.colliders.push(box);
-  }
-
-  _buildBushes() {
-    // InstancedMesh para arbustos (vegetação procedural)
-    const bushGeo = new THREE.SphereGeometry(0.4, 8, 6);
-    const bushMat = new THREE.MeshStandardMaterial({ color: 0x1f2a1f, roughness: 0.95 });
-    const count = 80;
-    const bushes = new THREE.InstancedMesh(bushGeo, bushMat, count);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 32 + Math.random() * 12;
-      const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius;
-      dummy.position.set(x, 0.2 + Math.random() * 0.15, z);
-      dummy.scale.setScalar(0.6 + Math.random() * 0.7);
-      dummy.rotation.y = Math.random() * Math.PI * 2;
-      dummy.updateMatrix();
-      bushes.setMatrixAt(i, dummy.matrix);
-    }
-    bushes.instanceMatrix.needsUpdate = true;
-    this.scene.add(bushes);
+    sign.position.set(x, y + 3.4, z);
+    this.scene.add(sign);
+    const light = new THREE.PointLight(0x22e07a, 1.2, 8, 2);
+    light.position.set(x, y + 3.4, z + 0.5);
+    this.scene.add(light);
   }
 
   _buildWalls() {
-    const mat = this._mat(0x1f1a2e, 0.95);
-    // Muro norte (z=-42) com abertura para estrada
-    for (let i = -56; i <= 56; i += 4) {
-      if (Math.abs(i) < 7) continue;
-      this._addBox(i, 1.5, -42, 3.7, 3, 0.5, mat, { collider: true });
+    const mat = this._mat(0x1a1a2a, 0.95);
+    // Muro leste (x=22)
+    for (let z = -100; z <= 100; z += 4) {
+      this._addBox(22, 2, z, 0.6, 4, 3.8, mat, { collider: true });
     }
-    // Muro sul (z=42)
-    for (let i = -56; i <= 56; i += 4) {
-      this._addBox(i, 1.5, 42, 3.7, 3, 0.5, mat, { collider: true });
+    // Muro oeste (x=-22)
+    for (let z = -100; z <= 100; z += 4) {
+      this._addBox(-22, 2, z, 0.6, 4, 3.8, mat, { collider: true });
     }
-    // Muro oeste (x=-42)
-    for (let i = -38; i <= 38; i += 4) {
-      this._addBox(-42, 1.5, i, 0.5, 3, 3.7, mat, { collider: true });
+    // Muro sul (z=100) — parede sólida
+    for (let x = -22; x <= 22; x += 4) {
+      this._addBox(x, 2, 100, 3.8, 4, 0.6, mat, { collider: true });
     }
-    // Muro leste (x=42)
-    for (let i = -38; i <= 38; i += 4) {
-      this._addBox(42, 1.5, i, 0.5, 3, 3.7, mat, { collider: true });
+    // Muro norte (z=-100) — com abertura para o portão (|x|<6)
+    for (let x = -22; x <= 22; x += 4) {
+      if (Math.abs(x) < 6) continue;
+      this._addBox(x, 2, -100, 3.8, 4, 0.6, mat, { collider: true });
     }
   }
 
@@ -2470,13 +2588,23 @@ class World {
     this._campfire.fire.rotation.y = t * 2;
   }
 
+  updateSteam(t) {
+    if (!this._steamVents) return;
+    for (const group of this._steamVents) {
+      group.children.forEach(p => {
+        p.position.y = ((t * 0.5 + p.userData.phase) % 3);
+        p.material.opacity = 0.25 * (1 - p.position.y / 3);
+      });
+    }
+  }
+
   getSpawnPoint() {
-    return new THREE.Vector3(0, 0, 18);
+    return new THREE.Vector3(0, 0, 30);
   }
 }
 
 // ============================================================
-// ENVIRONMENT — luz noturna cinematográfica com neon
+// ENVIRONMENT
 // ============================================================
 class Environment {
   constructor(scene) {
@@ -2488,7 +2616,6 @@ class Environment {
     this._setupLights();
     this._setupFog();
   }
-
   _setupSky() {
     const skyGeo = new THREE.SphereGeometry(400, 32, 16);
     const skyMat = new THREE.ShaderMaterial({
@@ -2497,23 +2624,17 @@ class Environment {
         topColor: { value: new THREE.Color(0x08060f) },
         midColor: { value: new THREE.Color(0x1a1230) },
         bottomColor: { value: new THREE.Color(0x3a1a4a) },
-        offset: { value: 50 },
-        exponent: { value: 0.8 }
+        offset: { value: 50 }, exponent: { value: 0.8 }
       },
       vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: `
-        uniform vec3 topColor;
-        uniform vec3 midColor;
-        uniform vec3 bottomColor;
-        uniform float offset;
-        uniform float exponent;
+        uniform vec3 topColor; uniform vec3 midColor; uniform vec3 bottomColor;
+        uniform float offset; uniform float exponent;
         varying vec3 vPos;
         void main() {
           float h = normalize(vPos + vec3(0.0, offset, 0.0)).y;
           float t = max(pow(max(h, 0.0), exponent), 0.0);
-          vec3 col;
-          if (t < 0.5) col = mix(bottomColor, midColor, t * 2.0);
-          else col = mix(midColor, topColor, (t - 0.5) * 2.0);
+          vec3 col = t < 0.5 ? mix(bottomColor, midColor, t * 2.0) : mix(midColor, topColor, (t - 0.5) * 2.0);
           gl_FragColor = vec4(col, 1.0);
         }
       `
@@ -2521,16 +2642,13 @@ class Environment {
     this.sky = new THREE.Mesh(skyGeo, skyMat);
     this.scene.add(this.sky);
   }
-
   _setupLights() {
-    // Luz ambiente roxo-escura
-    this.ambient = new THREE.AmbientLight(0x2a2050, 0.85);
+    // Luz ambiente azul-roxo mais intensa para legibilidade
+    this.ambient = new THREE.AmbientLight(0x3a2f60, 1.1);
     this.scene.add(this.ambient);
-    // Hemisphere: céu azulado, chão roxo
-    this.hemi = new THREE.HemisphereLight(0x4a3a8a, 0x1a0f2a, 0.7);
+    this.hemi = new THREE.HemisphereLight(0x5a4a9a, 0x2a1f3a, 0.9);
     this.scene.add(this.hemi);
-    // Luz direcional (lua fria)
-    this.sun = new THREE.DirectionalLight(0x9a8cff, 1.0);
+    this.sun = new THREE.DirectionalLight(0x9a8cff, 1.2);
     this.sun.position.set(40, 60, 30);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -2543,49 +2661,41 @@ class Environment {
     this.sun.shadow.bias = -0.0006;
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
+    // Luz de preenchimento (rim light) quente vinda de trás
+    this.rim = new THREE.DirectionalLight(0xff9060, 0.4);
+    this.rim.position.set(-40, 20, -50);
+    this.scene.add(this.rim);
   }
-
   _setupFog() {
-    // Neblina volumétrica azulada
-    this.scene.fog = new THREE.FogExp2(0x1a1230, 0.018);
+    this.scene.fog = new THREE.FogExp2(0x1a1230, 0.013);
   }
-
   update(dt) {
     this.timeOfDay += dt * this.daySpeed;
     if (this.timeOfDay >= 24) this.timeOfDay -= 24;
-    // Mantém cena à noite / crepúsculo (o jogo é noturno)
     const angle = ((this.timeOfDay - 6) / 24) * Math.PI * 2;
     const sunY = Math.sin(angle);
     const sunX = Math.cos(angle);
     this.sun.position.set(sunX * 60, Math.max(sunY * 60, 20), 30);
     this.sun.target.position.set(0, 0, 0);
-
     const dayFactor = Math.max(0, sunY);
-    // Modula levemente a atmosfera
     if (dayFactor > 0.4) {
-      this.ambient.color.setHex(0x4a3a7a);
-      this.ambient.intensity = 0.9;
+      this.ambient.color.setHex(0x4a3a7a); this.ambient.intensity = 1.2;
     } else if (dayFactor > 0.1) {
-      this.ambient.color.setHex(0x3a2a5a);
-      this.ambient.intensity = 0.85;
+      this.ambient.color.setHex(0x3a2a5a); this.ambient.intensity = 1.15;
     } else {
-      this.ambient.color.setHex(0x2a2050);
-      this.ambient.intensity = 0.8;
+      this.ambient.color.setHex(0x3a2f60); this.ambient.intensity = 1.1;
     }
-
-    // Névoa azulada (densa à noite, mais suave no dia)
     const fogColor = new THREE.Color(0x1a1230);
     if (dayFactor > 0.4) fogColor.setHex(0x3a2a5a);
     this.scene.fog.color.copy(fogColor);
-    this.scene.fog.density = 0.018 - dayFactor * 0.004;
+    this.scene.fog.density = 0.013 - dayFactor * 0.003;
   }
-
   setWeather(w) { this.weather = w; }
   setTime(h) { this.timeOfDay = h; }
 }
 
 // ============================================================
-// WEATHER — chuva fina procedural
+// WEATHER — chuva fina
 // ============================================================
 class Weather {
   constructor(scene) {
@@ -2596,7 +2706,7 @@ class Weather {
   setType(type) {
     this.type = type;
     this._clear();
-    if (type === 'rain' || type === 'storm') this._createRain(type === 'storm' ? 1000 : 400);
+    if (type === 'rain' || type === 'storm') this._createRain(type === 'storm' ? 1000 : 500);
   }
   _clear() {
     if (this.rain) {
@@ -2618,7 +2728,7 @@ class Weather {
     }
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
-      color: 0x9ab8ff, size: 0.08, transparent: true, opacity: 0.6,
+      color: 0x9ab8ff, size: 0.08, transparent: true, opacity: 0.55,
       depthWrite: false, sizeAttenuation: true,
       blending: THREE.AdditiveBlending
     });
@@ -2720,7 +2830,7 @@ class Inventory {
 }
 
 // ============================================================
-// NPC — também com hierarquia para animação
+// NPC
 // ============================================================
 class NPC {
   constructor(scene, options = {}) {
@@ -2753,12 +2863,10 @@ class NPC {
     const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.9 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.85 });
 
-    // Bacia
     const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.20, 0.18), pantsMat);
     pelvis.position.y = 0.92; pelvis.castShadow = true;
     this.object.add(pelvis);
 
-    // Torso
     this.torso = new THREE.Group();
     this.torso.position.y = 1.02;
     this.object.add(this.torso);
@@ -2766,7 +2874,6 @@ class NPC {
     torsoMesh.position.y = 0.25; torsoMesh.castShadow = true;
     this.torso.add(torsoMesh);
 
-    // Cabeça
     const head = new THREE.Group();
     head.position.y = 0.58;
     this.torso.add(head);
@@ -2776,12 +2883,10 @@ class NPC {
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
     hair.position.y = 0.16;
     head.add(hair);
-    // Olhos
     const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 }));
     eyeL.position.set(-0.045, 0.145, 0.11); head.add(eyeL);
     const eyeR = eyeL.clone(); eyeR.position.x = 0.045; head.add(eyeR);
 
-    // Braços
     this.leftArm = new THREE.Group();
     this.leftArm.position.set(-0.24, 0.45, 0);
     this.torso.add(this.leftArm);
@@ -2789,12 +2894,10 @@ class NPC {
     upperArmL.position.y = -0.14; upperArmL.castShadow = true; this.leftArm.add(upperArmL);
     const foreArmL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.18, 4, 8), skinMat);
     foreArmL.position.y = -0.40; foreArmL.castShadow = true; this.leftArm.add(foreArmL);
-
     this.rightArm = this.leftArm.clone();
     this.rightArm.position.x = 0.24;
     this.torso.add(this.rightArm);
 
-    // Pernas
     this.leftLeg = new THREE.Group();
     this.leftLeg.position.set(-0.10, 0.88, 0);
     this.object.add(this.leftLeg);
@@ -2804,7 +2907,6 @@ class NPC {
     shinL.position.y = -0.48; shinL.castShadow = true; this.leftLeg.add(shinL);
     const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.20), new THREE.MeshStandardMaterial({ color: 0x0f0c14, roughness: 0.8 }));
     bootL.position.set(0, -0.65, 0.04); bootL.castShadow = true; this.leftLeg.add(bootL);
-
     this.rightLeg = this.leftLeg.clone();
     this.rightLeg.position.x = 0.10;
     this.object.add(this.rightLeg);
@@ -2849,8 +2951,6 @@ class NPC {
       }
     }
     this.object.position.copy(this.position);
-
-    // Animação
     if (walking) this.animPhase += dt * 8;
     else this.animPhase += dt * 1.5;
     const swing = walking ? Math.sin(this.animPhase) * 0.5 : Math.sin(this.animPhase) * 0.1;
@@ -2858,7 +2958,6 @@ class NPC {
     this.rightLeg.rotation.x = -swing;
     this.leftArm.rotation.x = -swing * 0.8;
     this.rightArm.rotation.x = swing * 0.8;
-    // Idle: respiração
     const breath = Math.sin(this.animPhase * 0.7) * 0.015;
     this.torso.position.y = 1.02 + breath;
   }
@@ -2887,7 +2986,7 @@ class InteractionSystem {
     for (const npc of this.game.npcs) {
       if (!npc.dialogue) continue;
       const d = npc.position.distanceTo(player.object.position);
-      if (d < 3) nearby.push({ type: 'npc', data: npc, dist: d });
+      if (d < 3.5) nearby.push({ type: 'npc', data: npc, dist: d });
     }
     nearby.sort((a, b) => a.dist - b.dist);
     const prompt = document.getElementById('interaction-prompt');
@@ -2962,7 +3061,6 @@ class DialogueSystem {
     html += line.text;
     sub.innerHTML = html;
     sub.classList.add('visible');
-    // Efeito sonoro de rádio para falas do "Rádio"
     if (line.speaker === 'Rádio') {
       try { this.game.audio.playRadioStatic(); } catch (e) {}
     }
@@ -3054,10 +3152,7 @@ const MISSIONS = {
       { text: 'Descubra a primeira referência à Vértice.' }
     ],
     onStart(game) { game.toast('Missão 2: Uma Cidade sem Voz'); },
-    onComplete(game) {
-      game.toast('Missão 2 concluída');
-      setTimeout(() => game.missionSystem.start('m3'), 600);
-    }
+    onComplete(game) { game.toast('Missão 2 concluída'); setTimeout(() => game.missionSystem.start('m3'), 600); }
   },
   m3: {
     title: 'Os Sobreviventes',
@@ -3067,10 +3162,7 @@ const MISSIONS = {
       { text: 'Decida como agir no conflito.' }
     ],
     onStart(game) { game.toast('Missão 3: Os Sobreviventes'); },
-    onComplete(game) {
-      game.toast('Missão 3 concluída');
-      setTimeout(() => game.missionSystem.start('m4'), 600);
-    }
+    onComplete(game) { game.toast('Missão 3 concluída'); setTimeout(() => game.missionSystem.start('m4'), 600); }
   },
   m4: {
     title: 'Estrada da Serra',
@@ -3080,10 +3172,7 @@ const MISSIONS = {
       { text: 'Encontre a estação de comunicação.' }
     ],
     onStart(game) { game.toast('Missão 4: Estrada da Serra'); },
-    onComplete(game) {
-      game.toast('Missão 4 concluída');
-      setTimeout(() => game.missionSystem.start('m5'), 600);
-    }
+    onComplete(game) { game.toast('Missão 4 concluída'); setTimeout(() => game.missionSystem.start('m5'), 600); }
   },
   m5: {
     title: 'Abaixo da Superfície',
@@ -3093,10 +3182,7 @@ const MISSIONS = {
       { text: 'Recupere os arquivos.' }
     ],
     onStart(game) { game.toast('Missão 5: Abaixo da Superfície'); },
-    onComplete(game) {
-      game.toast('Missão 5 concluída');
-      setTimeout(() => game.missionSystem.start('m6'), 600);
-    }
+    onComplete(game) { game.toast('Missão 5 concluída'); setTimeout(() => game.missionSystem.start('m6'), 600); }
   },
   m6: {
     title: 'O Vale das Cinzas',
@@ -3106,10 +3192,7 @@ const MISSIONS = {
       { text: 'Converse com Lívia.' }
     ],
     onStart(game) { game.toast('Missão 6: O Vale das Cinzas'); },
-    onComplete(game) {
-      game.toast('Missão 6 concluída');
-      setTimeout(() => game.missionSystem.start('m7'), 600);
-    }
+    onComplete(game) { game.toast('Missão 6 concluída'); setTimeout(() => game.missionSystem.start('m7'), 600); }
   },
   m7: {
     title: 'A Instalação',
@@ -3119,10 +3202,7 @@ const MISSIONS = {
       { text: 'Recupere o arquivo principal.' }
     ],
     onStart(game) { game.toast('Missão 7: A Instalação'); },
-    onComplete(game) {
-      game.toast('Missão 7 concluída');
-      setTimeout(() => game.missionSystem.start('m8'), 600);
-    }
+    onComplete(game) { game.toast('Missão 7 concluída'); setTimeout(() => game.missionSystem.start('m8'), 600); }
   },
   m8: {
     title: 'ECLIPSE',
@@ -3132,10 +3212,7 @@ const MISSIONS = {
       { text: 'Encontre informações sobre Sofia.' }
     ],
     onStart(game) { game.toast('Missão 8: ECLIPSE'); },
-    onComplete(game) {
-      game.toast('Missão 8 concluída');
-      setTimeout(() => game.missionSystem.start('m9'), 600);
-    }
+    onComplete(game) { game.toast('Missão 8 concluída'); setTimeout(() => game.missionSystem.start('m9'), 600); }
   },
   m9: {
     title: 'O Que Restou',
@@ -3145,10 +3222,7 @@ const MISSIONS = {
       { text: 'Decida o que fazer com as informações.' }
     ],
     onStart(game) { game.toast('Missão 9: O Que Restou'); },
-    onComplete(game) {
-      game.toast('Missão 9 concluída');
-      setTimeout(() => game.missionSystem.start('m10'), 600);
-    }
+    onComplete(game) { game.toast('Missão 9 concluída'); setTimeout(() => game.missionSystem.start('m10'), 600); }
   },
   m10: {
     title: 'Entre Cinzas',
@@ -3158,10 +3232,7 @@ const MISSIONS = {
       { text: 'Tome a decisão final.' }
     ],
     onStart(game) { game.toast('Missão 10: Entre Cinzas'); },
-    onComplete(game) {
-      game.toast('Missão 10 concluída');
-      game.showEnding();
-    }
+    onComplete(game) { game.toast('Missão 10 concluída'); game.showEnding(); }
   }
 };
 
@@ -3185,9 +3256,8 @@ class MissionSystem {
     if (index < this.current.objectiveIndex) return;
     if (index > this.current.objectiveIndex) return;
     this.current.objectiveIndex++;
-    if (this.current.objectiveIndex >= this.current.def.objectives.length) {
-      this.complete();
-    } else {
+    if (this.current.objectiveIndex >= this.current.def.objectives.length) this.complete();
+    else {
       this._updateObjectiveUI();
       const obj = this.current.def.objectives[this.current.objectiveIndex];
       obj.onStart?.(this.game);
@@ -3216,11 +3286,11 @@ class MissionSystem {
 // SAVE
 // ============================================================
 class SaveSystem {
-  constructor(game) { this.game = game; this.key = 'entre-cinzas-save-v3'; }
+  constructor(game) { this.game = game; this.key = 'entre-cinzas-save-v4'; }
   save() {
     try {
       const data = {
-        version: 3, timestamp: Date.now(),
+        version: 4, timestamp: Date.now(),
         mission: this.game.missionSystem.current?.id || null,
         objectiveIndex: this.game.missionSystem.current?.objectiveIndex || 0,
         completed: [...this.game.missionSystem.completed],
@@ -3313,7 +3383,7 @@ class UISystem {
     });
     document.getElementById('set-quality').onchange = e => this.game.setQuality(e.target.value);
     document.getElementById('set-sens').oninput = e => {
-      const base = this.game._baseSens || 0.0025;
+      const base = this.game._baseSens || 0.0028;
       this.game.camController.sensitivity = parseFloat(e.target.value) * base;
     };
     document.getElementById('set-music').oninput = e => { this.game.settings.music = parseFloat(e.target.value); this.game.audio?.setVolume('music', this.game.settings.music); };
@@ -3412,49 +3482,36 @@ class UISystem {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#07060d';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Grade neon
     ctx.strokeStyle = 'rgba(139,61,255,0.25)';
     ctx.lineWidth = 1;
-    for (let i = 0; i <= canvas.width; i += 40) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
-    }
-    for (let i = 0; i <= canvas.height; i += 40) {
-      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
-    }
-    // Estação 12 área
-    ctx.fillStyle = 'rgba(139,61,255,0.12)';
-    ctx.beginPath();
-    ctx.arc(400, 300, 150, 0, Math.PI * 2);
-    ctx.fill();
+    for (let i = 0; i <= canvas.width; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
+    for (let i = 0; i <= canvas.height; i += 40) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke(); }
+    // Rua principal vertical
+    ctx.fillStyle = 'rgba(139,61,255,0.15)';
+    ctx.fillRect(350, 0, 100, canvas.height);
     ctx.strokeStyle = '#8b3dff';
     ctx.lineWidth = 2;
-    ctx.stroke();
-    // Estação central
+    ctx.strokeRect(350, 0, 100, canvas.height);
+    // Faixa amarela central
+    ctx.strokeStyle = '#c9a520';
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(400, 0); ctx.lineTo(400, canvas.height); ctx.stroke();
+    ctx.setLineDash([]);
+    // Estação
     ctx.fillStyle = '#00d9ff';
-    ctx.beginPath();
-    ctx.arc(400, 300, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowColor = '#00d9ff';
-    ctx.shadowBlur = 15;
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(400, 300, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = '#00d9ff'; ctx.shadowBlur = 15; ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#f2f4ff';
     ctx.font = 'bold 14px Orbitron, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('ESTAÇÃO 12', 400, 260);
     // Jogador
     const p = this.game.player.object.position;
-    const px = 400 + p.x * 1.4;
-    const pz = 300 + p.z * 1.4;
+    const px = 400 + p.x * 3;
+    const pz = 300 + p.z * 2.2;
     ctx.fillStyle = '#ff3860';
-    ctx.beginPath();
-    ctx.arc(px, pz, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowColor = '#ff3860';
-    ctx.shadowBlur = 12;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    // Legenda
+    ctx.beginPath(); ctx.arc(px, pz, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = '#ff3860'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#a8aac4';
     ctx.font = '11px Orbitron, sans-serif';
     ctx.textAlign = 'left';
@@ -3463,8 +3520,6 @@ class UISystem {
     ctx.fillText('● ESTAÇÃO 12', 20, canvas.height - 20);
   }
   showCredits() {
-    const content = document.getElementById('diary-content');
-    // Abre painel de créditos temporário
     const overlay = document.createElement('div');
     overlay.style.cssText = `
       position: absolute; inset: 0;
@@ -3474,12 +3529,13 @@ class UISystem {
       backdrop-filter: blur(10px);
     `;
     overlay.innerHTML = `
-      <div style="font-family: Orbitron, sans-serif; font-size: 34px; font-weight: 900; letter-spacing: 10px; color: #f2f4ff; text-shadow: 0 0 24px #8b3dff, 0 0 48px rgba(0,217,255,0.5); margin-bottom: 20px;">ENTRE CINZAS</div>
-      <div style="font-family: Rajdhani, sans-serif; font-size: 16px; letter-spacing: 3px; color: #00d9ff; margin-bottom: 40px;">Criado e desenvolvido por Pedro Jorge.</div>
+      <div style="font-family: Orbitron, sans-serif; font-size: clamp(28px, 7vw, 44px); font-weight: 900; letter-spacing: 10px; color: #f2f4ff; text-shadow: 0 0 24px #8b3dff, 0 0 48px rgba(0,217,255,0.5); margin-bottom: 20px;">ENTRE CINZAS</div>
+      <div style="font-family: Rajdhani, sans-serif; font-size: clamp(14px, 3vw, 18px); letter-spacing: 3px; color: #00d9ff; margin-bottom: 40px;">Criado e desenvolvido por Pedro Jorge.</div>
       <button style="
         background: transparent; border: 1px solid #8b3dff; color: #f2f4ff;
         padding: 12px 30px; font-family: Orbitron, sans-serif; font-size: 11px;
         letter-spacing: 3px; cursor: pointer; border-radius: 3px; text-transform: uppercase;
+        min-height: 44px;
       ">FECHAR</button>
     `;
     overlay.querySelector('button').onclick = () => overlay.remove();
@@ -3488,7 +3544,7 @@ class UISystem {
 }
 
 // ============================================================
-// AUDIO — procedural via Web Audio API
+// AUDIO
 // ============================================================
 class AudioSystem {
   constructor() {
@@ -3602,9 +3658,7 @@ class AudioSystem {
     const bufSize = Math.floor(this.ctx.sampleRate * dur);
     const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.5 * Math.pow(1 - i / bufSize, 1.5);
-    }
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.5 * Math.pow(1 - i / bufSize, 1.5);
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     const filter = this.ctx.createBiquadFilter();
@@ -3620,7 +3674,6 @@ class AudioSystem {
     if (!this.ctx) return;
     this.stopAmbientMusic();
     const t = this.ctx.currentTime;
-    // Pad atmosférico em Dm (menu) ou Am (exploração)
     const notes = mode === 'menu' ? [110, 164.81, 220, 293.66] : [82.41, 123.47, 164.81, 246.94];
     for (const freq of notes) {
       const osc = this.ctx.createOscillator();
@@ -3764,7 +3817,7 @@ class Game {
 
     this.input = new Input(document.getElementById('game-canvas'));
     this.input.onEscape = () => this._onEscape();
-    const baseSens = this.isMobile ? 0.0045 : 0.0025;
+    const baseSens = this.isMobile ? 0.0045 : 0.0028;
     this._baseSens = baseSens;
 
     this.environment = new Environment(this.scene);
@@ -3801,7 +3854,6 @@ class Game {
       document.getElementById('btn-continue').style.display = 'none';
     }
 
-    // Chuva fina para atmosfera (opcional; remova para tempo limpo)
     this.weather.setType('rain');
     OrientationManager.check();
   }
@@ -3843,18 +3895,18 @@ class Game {
 
   _spawnStationNPCs() {
     const npcs = [
-      { name: 'Dona Rosa', color: 0x6a4a3a, pos: [-6, 0, 10], dialogue: [
+      { name: 'Dona Rosa', color: 0x6a4a3a, pos: [-6, 0, 20], dialogue: [
         { speaker: 'Dona Rosa', text: 'Caio! Você está aí. A tempestade vem forte hoje.' },
         { speaker: 'Caio', text: 'Eu sei. O rádio está captando algo estranho.' },
         { speaker: 'Dona Rosa', text: 'Você não dorme desde... desde A Queda, não é?' },
         { speaker: 'Caio', text: 'Não consigo. Enquanto não souber o que houve com elas.' }
       ]},
-      { name: 'João', color: 0x4a5a3a, pos: [8, 0, 8], dialogue: [
+      { name: 'João', color: 0x4a5a3a, pos: [6, 0, 15], dialogue: [
         { speaker: 'João', text: 'Cuidado com o gerador. Está fazendo um barulho estranho.' },
         { speaker: 'Caio', text: 'Você ouviu algo no rádio essa noite?' },
         { speaker: 'João', text: 'Só estática. Mas... teve uma voz. Eu juro.' }
       ]},
-      { name: 'Menino', color: 0x5a4a5a, pos: [-4, 0, 4], dialogue: [
+      { name: 'Menino', color: 0x5a4a5a, pos: [-4, 0, 28], dialogue: [
         { speaker: 'Menino', text: 'Você vai embora, tio Caio?' },
         { speaker: 'Caio', text: 'Talvez. Se o rádio falar a verdade.' }
       ]}
@@ -3889,7 +3941,7 @@ class Game {
     this.missionSystem.start('m1');
     this.toast('Bem-vindo à Estação 12');
 
-    this.player.object.position.set(0, 0, 18);
+    this.player.object.position.set(0, 0, 30);
     this.player.object.rotation.y = Math.PI;
     this.camController.yaw = Math.PI;
 
@@ -3964,7 +4016,6 @@ class Game {
   }
 
   onInteract(obj) {
-    // RÁDIO — objetivo 1 da missão 1
     if (obj.id === 'radio-community') {
       if (obj.handled) return;
       obj.handled = true;
@@ -3972,13 +4023,11 @@ class Game {
       this._playRadioCutscene();
       return;
     }
-    // SAÍDA — objetivo 2 da missão 1
     if (obj.id === 'exit-station') {
       if (obj.handled) return;
       obj.handled = true;
       this.audio.playPickup();
       if (this.missionSystem.current?.id === 'm1') {
-        // Força progressão de qualquer objetivo pendente antes do 2
         while (this.missionSystem.current &&
                this.missionSystem.current.id === 'm1' &&
                this.missionSystem.current.objectiveIndex < 2) {
@@ -3999,7 +4048,7 @@ class Game {
       { speaker: 'Caio', text: 'Ela pode estar viva. Sofia pode estar viva.' }
     ];
     const radioObj = this.world.interactables.find(o => o.id === 'radio-community');
-    const cpos = new THREE.Vector3(-2.5, 1.6, -20.5);
+    const cpos = new THREE.Vector3(-6.2, 1.7, -18.5);
     const clook = radioObj.position.clone();
     this.cutscene.play([
       { camera: { pos: [cpos.x, cpos.y, cpos.z], look: [clook.x, clook.y, clook.z], duration: 1.6 } },
@@ -4018,8 +4067,8 @@ class Game {
       if (!this.world.interactables.find(o => o.id === 'exit-station')) {
         this.world.interactables.push({
           id: 'exit-station',
-          position: new THREE.Vector3(0, 1.5, -41),
-          radius: 4.5,
+          position: new THREE.Vector3(0, 1.5, -100),
+          radius: 5,
           label: 'Partir da Estação 12',
           key: 'E',
           handled: false
@@ -4045,7 +4094,7 @@ class Game {
     this.survival.hunger = 60;
     this.survival.thirst = 60;
     this.survival.energy = 60;
-    this.player.object.position.set(0, 0, 18);
+    this.player.object.position.set(0, 0, 30);
     this.toast('Você acorda... ainda está vivo');
   }
 
@@ -4096,13 +4145,14 @@ class Game {
       for (const npc of this.npcs) npc.update(dt, this.player.object.position, this.time);
 
       this.world.updateCampfire(this.time);
+      this.world.updateSteam(this.time);
 
       if (this.player.speed > 0.5) {
         this.footstepTimer -= dt;
         if (this.footstepTimer <= 0) {
           const interval = this.player.isSprinting ? 0.30 : 0.48;
           this.footstepTimer = interval;
-          try { this.audio.playFootstep('dirt', this.player.isSprinting ? 0.16 : 0.11); } catch (e) {}
+          try { this.audio.playFootstep('concrete', this.player.isSprinting ? 0.16 : 0.11); } catch (e) {}
         }
       }
 
